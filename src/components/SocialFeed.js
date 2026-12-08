@@ -1,3 +1,4 @@
+import API from '../services/api';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Card, Image, Button, Spinner } from 'react-bootstrap';
 import { useAuth } from '../context/AuthContext';

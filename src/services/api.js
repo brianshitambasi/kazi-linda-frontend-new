@@ -1,116 +1,107 @@
 import axios from 'axios';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://kazi-linda.onrender.com/api';
-
-const api = axios.create({
-  baseURL: API_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+const API = axios.create({
+  baseURL: 'http://localhost:5000/api',
 });
 
-api.interceptors.request.use((config) => {
+API.interceptors.request.use((req) => {
   const token = localStorage.getItem('token');
   if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+    req.headers.Authorization = `Bearer ${token}`;
   }
-  return config;
+  return req;
 });
 
-// Auth API
+// ============ AUTH ============
 export const authAPI = {
-  register: (userData) => api.post('/auth/register', userData),
-  login: (credentials) => api.post('/auth/login', credentials),
-  getMe: () => api.get('/auth/me'),
+  login: (data) => API.post('/auth/login', data),
+  register: (data) => API.post('/auth/register', data),
+  getMe: () => API.get('/auth/me'),
+  updateProfile: (data) => API.put('/auth/profile', data),
+  checkIn: (data) => API.post('/auth/checkin', data),
 };
 
-// Profile API
-export const profileAPI = {
-  getProfile: () => api.get('/profile/me'),
-  updateProfile: (data) => api.put('/profile/me', data),
-  getPublicProfile: (userId) => api.get(`/profile/${userId}`),
-  addEducation: (data) => api.post('/profile/education', data),
-  addCertification: (data) => api.post('/profile/certification', data),
-  addLanguage: (data) => api.post('/profile/language', data),
-  updateLocation: (data) => api.post('/profile/location', data),
-  getUserStats: () => api.get('/profile/stats'),
-};
-
-// Job API
+// ============ JOBS ============
 export const jobAPI = {
-  getAll: (params) => api.get('/jobs', { params }),
-  getById: (id) => api.get(`/jobs/${id}`),
-  create: (data) => api.post('/jobs', data),
-  update: (id, data) => api.put(`/jobs/${id}`, data),
-  delete: (id) => api.delete(`/jobs/${id}`),
-  getMyJobs: () => api.get('/jobs/my-jobs'),
-  getEmployerJobs: (employerId) => api.get(`/jobs/employer/${employerId}`),
+  getAllJobs: (params) => API.get('/jobs', { params }),
+  getJobById: (id) => API.get(`/jobs/${id}`),
+  createJob: (data) => API.post('/jobs', data),
+  updateJob: (id, data) => API.put(`/jobs/${id}`, data),
+  deleteJob: (id) => API.delete(`/jobs/${id}`),
+  getMyJobs: () => API.get('/jobs/my-jobs'),
+  getMyApplications: () => API.get('/jobs/my-applications'),
+  updateApplicationStatus: (id, data) => API.put(`/jobs/applications/${id}/status`, data),
 };
 
-// Application API
+// ============ APPLICATIONS ============
 export const applicationAPI = {
-  create: (data) => api.post('/applications', data),
-  getMy: () => api.get('/applications/my-applications'),
-  getByJob: (jobId) => api.get(`/applications/job/${jobId}`),
-  updateStatus: (id, status, feedback) => api.put(`/applications/${id}/status`, { status, feedback }),
-  getEmployerApplications: () => api.get('/applications/employer'),
+  createApplication: (data) => API.post('/applications', data),
+  getMyApplications: () => API.get('/applications/my-applications'),
+  quickApply: (jobId) => API.post(`/applications/quick-apply/${jobId}`),
+  getAllApplications: () => API.get('/applications/all'),
 };
 
-// Employer API (for verification and blacklist)
-export const employerAPI = {
-  verify: (data) => api.post('/employers/verify', data),
-  getBlacklist: () => api.get('/employers/blacklist'),
-  getEmployer: (id) => api.get(`/employers/${id}`),
-  rateEmployer: (id, data) => api.post(`/employers/${id}/rate`, data),
-  reportEmployer: (id, data) => api.post(`/employers/${id}/report`, data),
-  getStats: (id) => api.get(`/employers/${id}/stats`),
-  createProfile: (data) => api.post('/employers/profile', data),
-};
-
-// Message API
+// ============ MESSAGES ============
 export const messageAPI = {
-  sendMessage: (data) => api.post('/messages', data),
-  getConversations: () => api.get('/messages/conversations'),
-  getMessages: (userId, page = 1) => api.get(`/messages/${userId}?page=${page}`),
-  markAsRead: (messageId) => api.put(`/messages/${messageId}/read`),
-  deleteMessage: (messageId) => api.delete(`/messages/${messageId}`),
-  getUnreadCount: () => api.get('/messages/unread/count'),
-  getUserProfile: (userId) => api.get(`/messages/user/${userId}`),
+  sendMessage: (data) => API.post('/messages', data),
+  getConversations: () => API.get('/messages/conversations'),
+  getMessages: (userId, params) => API.get(`/messages/${userId}`, { params }),
+  markAsRead: (messageId) => API.put(`/messages/${messageId}/read`),
+  deleteMessage: (messageId) => API.delete(`/messages/${messageId}`),
+  getUnreadCount: () => API.get('/messages/unread/count'),
 };
 
-// Check-in/Emergency API
-export const checkinAPI = {
-  create: (data) => api.post('/checkins', data),
-  getMy: () => api.get('/checkins/my-checkins'),
-  getLatest: () => api.get('/checkins/latest'),
+// ============ PROFILE ============
+export const profileAPI = {
+  getProfile: () => API.get('/profile/me'),
+  getPublicProfile: (userId) => API.get(`/profile/public/${userId}`),
+  updateProfile: (data) => API.put('/profile/me', data),
+  uploadProfilePicture: (data) => API.post('/profile/profile-picture', data),
+  updateCoverPhoto: (data) => API.post('/profile/cover-photo', data),
+  addEducation: (data) => API.post('/profile/education', data),
+  addCertification: (data) => API.post('/profile/certification', data),
+  addLanguage: (data) => API.post('/profile/language', data),
+  getSettings: () => API.get('/profile/settings'),
+  updateSettings: (data) => API.put('/profile/settings', data),
 };
 
+// ============ EMPLOYERS ============
+export const employerAPI = {
+  verify: (data) => API.post('/employers/verify', data),
+  getBlacklist: () => API.get('/employers/blacklist'),
+  getProfile: () => API.get('/employers/profile'),
+  updateProfile: (data) => API.put('/employers/profile', data),
+  getEmployer: (id) => API.get(`/employers/${id}`),
+  rate: (id, data) => API.post(`/employers/rate/${id}`, data),
+  report: (id, data) => API.post(`/employers/report/${id}`, data),
+  getStats: (id) => API.get(`/employers/stats/${id}`),
+};
+
+// ============ SOCIAL ============
+export const socialAPI = {
+  getFeed: () => API.get('/social/feed'),
+  createPost: (data) => API.post('/social/posts', data),
+  toggleLike: (postId) => API.post(`/social/posts/${postId}/like`),
+  addComment: (postId, data) => API.post(`/social/posts/${postId}/comment`, data),
+  followUser: (data) => API.post('/social/follow', data),
+  getFriends: () => API.get('/social/friends'),
+  getNotifications: () => API.get('/social/notifications'),
+};
+
+// ============ NOTIFICATIONS ============
+export const notificationAPI = {
+  getNotifications: () => API.get('/notifications'),
+  markAsRead: (id) => API.put(`/notifications/${id}/read`),
+  markAllAsRead: () => API.put('/notifications/read-all'),
+  deleteNotification: (id) => API.delete(`/notifications/${id}`),
+};
+
+// ============ EMERGENCY ============
 export const emergencyAPI = {
-  create: (data) => api.post('/emergencies', data),
-  getMy: () => api.get('/emergencies/my-emergencies'),
-  getActive: () => api.get('/emergencies/active'),
-  updateStatus: (id, status) => api.put(`/emergencies/${id}/status`, { status }),
+  trigger: (data) => API.post('/emergency/trigger', data),
+  getEmergencies: () => API.get('/emergency'),
+  resolve: (id, data) => API.put(`/emergency/${id}/resolve`, data),
+  checkIn: (data) => API.post('/emergency/check-in', data),
 };
 
-// Admin API
-export const adminAPI = {
-  getAllUsers: () => api.get('/admin/users'),
-  updateUserStatus: (userId, status) => api.put(`/admin/users/${userId}/status`, { status }),
-  getAllJobs: () => api.get('/admin/jobs'),
-  verifyJob: (jobId) => api.put(`/admin/jobs/${jobId}/verify`),
-  deleteJob: (jobId) => api.delete(`/admin/jobs/${jobId}`),
-  addToBlacklist: (data) => api.post('/admin/blacklist', data),
-  removeFromBlacklist: (id) => api.delete(`/admin/blacklist/${id}`),
-  getStats: () => api.get('/admin/stats'),
-};
-
-// Install moment if not already installed
-// npm install moment
-
-export default api;
-
-// Add public profile endpoint
-export const getPublicProfile = (userId) => {
-  return fetch(`https://kazi-linda.onrender.com/api/profile/public/${userId}`)
-    .then(res => res.json());
-};
+export default API;

@@ -26,7 +26,7 @@ const Applications = () => {
   const fetchApplications = async () => {
     try {
       const res = await applicationAPI.getMy();
-      setApplications(res.data);
+      setApplications(res.data || []);
     } catch (err) {
       console.error(err);
       toast.error('Failed to load applications');
