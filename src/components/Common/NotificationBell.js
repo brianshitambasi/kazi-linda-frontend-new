@@ -2,13 +2,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { FaBell, FaCheckCircle, FaUserPlus, FaBriefcase, FaEnvelope } from 'react-icons/fa';
 import moment from 'moment';
-
-const colors = {
-  primary: '#2E7D32',
-  warning: '#FFC107',
-  danger: '#F44336',
-  light: '#E8F5E9'
-};
+import toast from 'react-hot-toast';
+import { followAPI } from '../../services/api';
 
 const NotificationBell = () => {
   const { token } = useAuth();
@@ -16,6 +11,7 @@ const NotificationBell = () => {
   const [unreadCount, setUnreadCount] = useState(0);
   const [showDropdown, setShowDropdown] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState('All');
   const dropdownRef = useRef(null);
 
   const fetchNotifications = useCallback(async () => {
@@ -55,18 +51,6 @@ const NotificationBell = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const markAsRead = async (id) => {
-    try {
-      await fetch(`https://kazi-linda.onrender.com/api/notifications/${id}/read`, {
-        method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      fetchNotifications();
-    } catch (err) {
-      console.error('Error marking as read:', err);
-    }
-  };
-
   const markAllAsRead = async () => {
     try {
       await fetch('https://kazi-linda.onrender.com/api/notifications/read-all', {
@@ -79,16 +63,45 @@ const NotificationBell = () => {
     }
   };
 
-  const getIcon = (type) => {
-    switch(type) {
-      case 'follow': return <FaUserPlus color={colors.primary} />;
-      case 'follow_accept': return <FaCheckCircle color={colors.primary} />;
-      case 'job_application': return <FaBriefcase color={colors.warning} />;
-      case 'application_status': return <FaCheckCircle color={colors.primary} />;
-      case 'message': return <FaEnvelope color={colors.primary} />;
-      default: return <FaBell color={colors.warning} />;
+  const handleAcceptFollow = async (e, connectionId) => {
+    e.stopPropagation();
+    try {
+      await followAPI.accept(connectionId);
+      toast.success('Follow request accepted!');
+      fetchNotifications();
+    } catch (err) {
+      toast.error('Failed to accept request');
     }
   };
+
+  const handleRejectFollow = async (e, connectionId) => {
+    e.stopPropagation();
+    try {
+      await followAPI.reject(connectionId);
+      toast.success('Request deleted');
+      fetchNotifications();
+    } catch (err) {
+      toast.error('Failed to delete request');
+    }
+  };
+
+  const getIcon = (type) => {
+    switch(type) {
+      case 'follow': return <FaUserPlus size={24} color="#fff" />;
+      case 'follow_accept': return <FaCheckCircle size={24} color="#fff" />;
+      case 'job_application': return <FaBriefcase size={24} color="#fff" />;
+      case 'message': return <FaEnvelope size={24} color="#fff" />;
+      default: return <FaBell size={24} color="#fff" />;
+    }
+  };
+
+  const filteredNotifications = notifications.filter(notif => {
+    if (activeTab === 'All') return true;
+    if (activeTab === 'Follows') return notif.type === 'follow' || notif.type === 'follow_accept';
+    if (activeTab === 'Messages') return notif.type === 'message';
+    if (activeTab === 'Jobs') return notif.type.includes('job') || notif.type.includes('application');
+    return true;
+  });
 
   if (!token) return null;
 
@@ -110,38 +123,82 @@ const NotificationBell = () => {
       {showDropdown && (
         <div style={styles.dropdown}>
           <div style={styles.dropdownHeader}>
-            <span>Notifications</span>
+            <span style={{ fontSize: 20, fontWeight: 800 }}>Notifications</span>
             {unreadCount > 0 && (
               <button onClick={markAllAsRead} style={styles.markAllBtn}>
                 Mark all as read
               </button>
             )}
           </div>
+
+          <div style={styles.tabsContainer}>
+            {['All', 'Follows', 'Messages', 'Jobs'].map(tab => (
+              <button 
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                style={{
+                  ...styles.tabBtn,
+                  background: activeTab === tab ? '#000' : '#efefef',
+                  color: activeTab === tab ? '#fff' : '#000',
+                }}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
           
           <div style={styles.notificationList}>
             {loading ? (
-              <div style={styles.loading}>Loading...</div>
-            ) : notifications.length === 0 ? (
+              <div style={styles.empty}>Loading...</div>
+            ) : filteredNotifications.length === 0 ? (
               <div style={styles.empty}>No notifications yet</div>
             ) : (
-              notifications.map(notif => (
-                <div
-                  key={notif._id}
-                  style={{ ...styles.notificationItem, opacity: notif.isRead ? 0.7 : 1 }}
-                  onClick={() => markAsRead(notif._id)}
-                >
-                  <div style={styles.notificationIcon}>
-                    {getIcon(notif.type)}
-                  </div>
-                  <div style={styles.notificationContent}>
-                    <div style={styles.notificationTitle}>{notif.title}</div>
-                    <div style={styles.notificationMessage}>{notif.message}</div>
-                    <div style={styles.notificationTime}>
-                      {moment(notif.createdAt).fromNow()}
+              <>
+                <div style={styles.timeGroup}>This Month</div>
+                {filteredNotifications.map(notif => (
+                  <div
+                    key={notif._id}
+                    style={{ ...styles.notificationItem, background: notif.isRead ? '#fff' : '#f0f8ff' }}
+                  >
+                    <div style={styles.avatarContainer}>
+                      <div style={{ ...styles.avatarPlaceholder, background: notif.type === 'follow' ? '#0095f6' : '#0095f6' }}>
+                        {getIcon(notif.type)}
+                      </div>
+                    </div>
+
+                    <div style={styles.notificationContent}>
+                      <div style={styles.notificationText}>
+                        <strong>{notif.title}</strong>
+                        <div style={{ fontSize: 14, color: '#65676b', marginTop: 2 }}>{notif.message}</div>
+                        <div style={{ fontSize: 12, color: '#8e8e8e', marginTop: 4 }}>
+                          {moment(notif.createdAt).fromNow()}
+                        </div>
+                      </div>
+
+                      {notif.type === 'follow' && notif.data?.connectionId && !notif.isRead && (
+                        <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
+                          <button
+                            onClick={(e) => handleAcceptFollow(e, notif.data.connectionId)}
+                            style={styles.primaryBtn}
+                          >
+                            Follow Back
+                          </button>
+                          <button
+                            onClick={(e) => handleRejectFollow(e, notif.data.connectionId)}
+                            style={styles.secondaryBtn}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      )}
+                      
+                      {notif.type === 'follow' && notif.isRead && (
+                        <button style={styles.followingBtn}>Following</button>
+                      )}
                     </div>
                   </div>
-                </div>
-              ))
+                ))}
+              </>
             )}
           </div>
         </div>
@@ -151,107 +208,33 @@ const NotificationBell = () => {
 };
 
 const styles = {
-  bellButton: {
-    position: 'relative',
-    background: 'transparent',
-    border: 'none',
-    cursor: 'pointer',
-    padding: 0
-  },
-  iconInner: {
-    width: 40,
-    height: 40,
-    borderRadius: '50%',
-    background: colors.light,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  badge: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    background: colors.danger,
-    color: '#fff',
-    borderRadius: 10,
-    fontSize: 11,
-    fontWeight: 700,
-    padding: '1px 5px',
-    minWidth: 18,
-    textAlign: 'center'
-  },
-  dropdown: {
-    position: 'absolute',
-    top: 'calc(100% + 8px)',
-    right: 0,
-    width: 380,
-    maxHeight: 500,
-    background: '#fff',
-    borderRadius: 12,
-    boxShadow: '0 4px 20px rgba(0,0,0,.15)',
-    zIndex: 400,
-    overflow: 'hidden'
-  },
-  dropdownHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '12px 16px',
-    borderBottom: `1px solid ${colors.light}`,
-    fontWeight: 700,
-    fontSize: 16
-  },
-  markAllBtn: {
-    background: 'none',
-    border: 'none',
-    color: colors.primary,
-    fontSize: 12,
-    cursor: 'pointer'
-  },
-  notificationList: {
-    maxHeight: 450,
-    overflowY: 'auto'
-  },
-  notificationItem: {
-    display: 'flex',
-    gap: 12,
-    padding: '12px 16px',
-    borderBottom: `1px solid ${colors.light}`,
-    cursor: 'pointer',
-    transition: 'background .15s'
-  },
-  notificationIcon: {
-    flexShrink: 0,
-    fontSize: 20
-  },
-  notificationContent: {
-    flex: 1
-  },
-  notificationTitle: {
-    fontWeight: 600,
-    fontSize: 14,
-    marginBottom: 2,
-    color: '#050505'
-  },
-  notificationMessage: {
-    fontSize: 13,
-    color: '#65676b',
-    marginBottom: 4
-  },
-  notificationTime: {
-    fontSize: 11,
-    color: '#bcc0c4'
-  },
-  loading: {
-    textAlign: 'center',
-    padding: 20,
-    color: '#65676b'
-  },
-  empty: {
-    textAlign: 'center',
-    padding: 40,
-    color: '#65676b'
-  }
+  bellButton: { position: 'relative', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 },
+  iconInner: { width: 40, height: 40, borderRadius: '50%', background: '#efefef', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', top: -2, right: -2, background: '#ff3040', color: '#fff', borderRadius: 10, fontSize: 11, fontWeight: 700, padding: '1px 5px', minWidth: 18, textAlign: 'center' },
+  
+  dropdown: { position: 'absolute', top: 'calc(100% + 8px)', right: 0, width: 420, maxHeight: 600, background: '#fff', borderRadius: 16, boxShadow: '0 4px 24px rgba(0,0,0,.15)', zIndex: 400, overflow: 'hidden', display: 'flex', flexDirection: 'column' },
+  
+  dropdownHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px 8px' },
+  markAllBtn: { background: 'none', border: 'none', color: '#0095f6', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
+  
+  tabsContainer: { display: 'flex', gap: 8, padding: '0 20px 12px', overflowX: 'auto' },
+  tabBtn: { padding: '6px 14px', borderRadius: 20, border: 'none', fontSize: 14, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' },
+  
+  notificationList: { flex: 1, overflowY: 'auto' },
+  timeGroup: { fontSize: 16, fontWeight: 700, padding: '12px 20px 8px', color: '#000' },
+  
+  notificationItem: { display: 'flex', padding: '12px 20px', borderBottom: '1px solid #efefef', cursor: 'pointer', transition: 'background 0.2s' },
+  avatarContainer: { marginRight: 12, flexShrink: 0 },
+  avatarPlaceholder: { width: 44, height: 44, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  
+  notificationContent: { flex: 1 },
+  notificationText: { fontSize: 14, color: '#000', lineHeight: 1.4 },
+  
+  primaryBtn: { background: '#0095f6', color: '#fff', border: 'none', padding: '6px 16px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer' },
+  secondaryBtn: { background: '#efefef', color: '#000', border: 'none', padding: '6px 16px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer' },
+  followingBtn: { background: '#efefef', color: '#000', border: 'none', padding: '6px 16px', borderRadius: 8, fontWeight: 600, fontSize: 14, marginTop: 8 },
+  
+  empty: { textAlign: 'center', padding: 40, color: '#65676b' }
 };
 
 export default NotificationBell;

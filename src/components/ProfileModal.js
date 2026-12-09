@@ -8,6 +8,7 @@ import {
 import { profileAPI } from '../services/api';
 import ProfilePictureUpload from './ProfilePictureUpload';
 import { useAuth } from '../context/AuthContext';
+import { useStory } from '../context/StoryContext';
 import toast from 'react-hot-toast';
 
 const ProfileModal = ({ userId, show, onHide, onSendMessage }) => {
@@ -15,6 +16,8 @@ const ProfileModal = ({ userId, show, onHide, onSendMessage }) => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('about');
+  const { hasStory } = useStory();
+  const userHasStory = hasStory(userId);
 
   const fetchProfile = useCallback(async () => {
     setLoading(true);
@@ -89,7 +92,7 @@ const ProfileModal = ({ userId, show, onHide, onSendMessage }) => {
       {/* Cover Photo */}
       <div className="profile-cover" style={{
         height: '150px',
-        background: 'linear-gradient(135deg, #f39c12 0%, #e67e22 100%)',
+        background: 'linear-gradient(135deg, #0095f6 0%, #0077b5 100%)',
         position: 'relative',
         borderRadius: '12px 12px 0 0'
       }}>
@@ -108,21 +111,25 @@ const ProfileModal = ({ userId, show, onHide, onSendMessage }) => {
         <div className="d-flex align-items-end justify-content-between flex-wrap">
           <div className="d-flex align-items-center">
             <div className="position-relative d-inline-block">
-              {profile.profilePicture ? (
-                <Image 
-                  src={profile.profilePicture} 
-                  roundedCircle 
-                  width="100" 
-                  height="100" 
-                  className="border border-3 border-white shadow"
-                  style={{ objectFit: 'cover' }}
-                />
-              ) : (
-                <div className="bg-white rounded-circle border border-3 border-white shadow d-flex align-items-center justify-content-center" 
-                     style={{ width: '100px', height: '100px', background: '#f0f2f5' }}>
-                  <FaUserCircle size={90} className="text-secondary" />
+              <div style={{ padding: userHasStory ? '3px' : '0', background: userHasStory ? 'linear-gradient(45deg, #0095f6, #0077b5, #f1c40f)' : 'transparent', borderRadius: '50%', display: 'inline-block' }}>
+                <div style={{ background: '#fff', borderRadius: '50%', padding: userHasStory ? '2px' : '0' }}>
+                  {profile.profilePicture ? (
+                    <Image 
+                      src={profile.profilePicture} 
+                      roundedCircle 
+                      width="100" 
+                      height="100" 
+                      className="border border-3 border-white shadow"
+                      style={{ objectFit: 'cover', display: 'block' }}
+                    />
+                  ) : (
+                    <div className="bg-white rounded-circle border border-3 border-white shadow d-flex align-items-center justify-content-center" 
+                         style={{ width: '100px', height: '100px', background: '#f0f2f5' }}>
+                      <FaUserCircle size={90} className="text-secondary" />
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
               {currentUser?._id === profile._id && (
                 <ProfilePictureUpload 
                   onUpdate={(newUrl) => {
@@ -350,8 +357,8 @@ const ProfileModal = ({ userId, show, onHide, onSendMessage }) => {
           border-radius: 8px;
         }
         .profile-modal .nav-tabs .nav-link.active {
-          color: #f39c12;
-          border-bottom: 3px solid #f39c12;
+          color: #0095f6;
+          border-bottom: 3px solid #0095f6;
           background: none;
         }
       `}</style>

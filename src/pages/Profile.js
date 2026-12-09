@@ -5,6 +5,7 @@ import { Spinner, Modal } from 'react-bootstrap';
 import { useAuth } from '../context/AuthContext';
 import ClickableAvatar from '../components/Common/ClickableAvatar';
 import FollowButton from '../components/Common/FollowButton';
+import FollowListModal from '../components/Common/FollowListModal';
 import {
   FaMapMarkerAlt, FaEnvelope, FaEdit, FaCamera, FaThumbsUp, FaComment,
   FaShare, FaEllipsisH, FaHeart, FaBell, FaSearch, FaUsers,
@@ -17,18 +18,18 @@ import Logo from '../components/Common/Logo';
 
 // Eco-friendly color palette
 const colors = {
-  primary: '#2E7D32',
-  secondary: '#4CAF50',
+  primary: '#0095f6',
+  secondary: '#4cb5f9',
   accent: '#81C784',
   warning: '#FFC107',
   danger: '#F44336',
-  dark: '#1B5E20',
-  light: '#E8F5E9',
-  gradient: 'linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #4CAF50 100%)',
-  gradientLight: 'linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%)',
-  text: '#1B5E20',
+  dark: '#00376b',
+  light: '#e6f4fa',
+  gradient: 'linear-gradient(135deg, #00376b 0%, #0095f6 50%, #4cb5f9 100%)',
+  gradientLight: 'linear-gradient(135deg, #e6f4fa 0%, #C8E6C9 100%)',
+  text: '#00376b',
   textLight: '#fff',
-  border: '#A5D6A7'
+  border: '#dbdbdb'
 };
 
 const KL_BRAND = colors.primary;
@@ -430,7 +431,7 @@ const Profile = () => {
                     </div>
                   )}
                   <div style={s.postStats}>
-                    {post.likes?.length > 0 && <span><span style={s.reactionDot}>Ì±ç</span> {post.likes.length}</span>}
+                    {post.likes?.length > 0 && <span><span style={s.reactionDot}>ÔøΩÔøΩÔøΩ</span> {post.likes.length}</span>}
                     <span style={{ marginLeft: 'auto' }}>{post.comments?.length || 0} comments ¬∑ {post.shares?.length || 0} shares</span>
                   </div>
                   <div style={s.postActions}>
@@ -485,37 +486,20 @@ const Profile = () => {
       </div>
 
       {/* MODALS */}
-      <Modal show={showFollowersModal} onHide={() => setShowFollowersModal(false)} centered>
-        <Modal.Header closeButton style={{ ...s.modalHeader, borderBottomColor: colors.border }}>
-          <Modal.Title style={{ fontWeight: 700, color: colors.text }}>Followers ({followersList.length})</Modal.Title>
-        </Modal.Header>
-        <Modal.Body style={{ maxHeight: 420, overflowY: 'auto' }}>
-          {followersList.length === 0 ? <div style={s.modalEmpty}>No followers yet</div> :
-            followersList.map(f => (
-              <div key={f._id} style={s.modalUserRow}>
-                <ClickableAvatar userId={f._id} src={f.profilePicture} name={f.name} size={42} />
-                <Link to={`/profile/${f._id}`} style={{ ...s.modalUserName, color: colors.text }} onClick={() => setShowFollowersModal(false)}>{f.name}</Link>
-              </div>
-            ))
-          }
-        </Modal.Body>
-      </Modal>
-
-      <Modal show={showFollowingModal} onHide={() => setShowFollowingModal(false)} centered>
-        <Modal.Header closeButton style={{ ...s.modalHeader, borderBottomColor: colors.border }}>
-          <Modal.Title style={{ fontWeight: 700, color: colors.text }}>Following ({followingList.length})</Modal.Title>
-        </Modal.Header>
-        <Modal.Body style={{ maxHeight: 420, overflowY: 'auto' }}>
-          {followingList.length === 0 ? <div style={s.modalEmpty}>Not following anyone yet</div> :
-            followingList.map(f => (
-              <div key={f._id} style={s.modalUserRow}>
-                <ClickableAvatar userId={f._id} src={f.profilePicture} name={f.name} size={42} />
-                <Link to={`/profile/${f._id}`} style={{ ...s.modalUserName, color: colors.text }} onClick={() => setShowFollowingModal(false)}>{f.name}</Link>
-              </div>
-            ))
-          }
-        </Modal.Body>
-      </Modal>
+            <FollowListModal 
+        show={showFollowersModal} 
+        onHide={() => setShowFollowersModal(false)} 
+        title={`Followers (${followersCount})`} 
+        users={followersList} 
+        loading={false} 
+      />
+      <FollowListModal 
+        show={showFollowingModal} 
+        onHide={() => setShowFollowingModal(false)} 
+        title={`Following (${followingCount})`} 
+        users={followingList} 
+        loading={false} 
+      />
     </div>
   );
 };

@@ -6,7 +6,7 @@ import { Form, Button, Alert } from 'react-bootstrap';
 import { FaEnvelope, FaLock, FaSignInAlt, FaHome, FaSearch, FaBell, FaFacebookMessenger, FaEllipsisH, FaBriefcase, FaShieldAlt } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 
-const KL_BRAND = '#f39c12';
+const KL_BRAND = '#0095f6';
 
 const Login = () => {
   const [email, setEmail] = useState('');

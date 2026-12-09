@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Nav } from 'react-bootstrap';
 import { useAuth } from '../../context/AuthContext';
+import NotificationBell from '../Common/NotificationBell';
 import { 
   FaTachometerAlt, FaBriefcase, FaClipboardList, FaUsers, 
   FaBuilding, FaShieldAlt, FaBan, FaUserCircle, FaSignOutAlt,
@@ -10,20 +11,19 @@ import {
   FaStar, FaCalendarAlt, FaLeaf
 } from 'react-icons/fa';
 
-// Eco-friendly color palette
 const colors = {
-  primary: '#2E7D32',
-  secondary: '#4CAF50',
+  primary: '#0095f6',
+  secondary: '#4cb5f9',
   accent: '#81C784',
   warning: '#FFC107',
   danger: '#F44336',
-  dark: '#1B5E20',
-  light: '#E8F5E9',
-  gradient: 'linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #4CAF50 100%)',
-  gradientLight: 'linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%)',
-  text: '#1B5E20',
+  dark: '#00376b',
+  light: '#e6f4fa',
+  gradient: 'linear-gradient(135deg, #00376b 0%, #0095f6 50%, #4cb5f9 100%)',
+  gradientLight: 'linear-gradient(135deg, #e6f4fa 0%, #C8E6C9 100%)',
+  text: '#00376b',
   textLight: '#fff',
-  border: '#A5D6A7'
+  border: '#dbdbdb'
 };
 
 const DashboardLayout = ({ children, title }) => {
@@ -142,10 +142,9 @@ const DashboardLayout = ({ children, title }) => {
             </div>
           </div>
           <div className="header-actions">
-            <button className="action-btn">
-              <FaBell />
-              <span className="badge">3</span>
-            </button>
+            {/* Replaced hardcoded bell with real NotificationBell */}
+            <NotificationBell />
+            
             <button className="action-btn">
               <FaEnvelope />
             </button>
@@ -161,256 +160,47 @@ const DashboardLayout = ({ children, title }) => {
       </div>
 
       <style>{`
-        .dashboard-wrapper {
-          display: flex;
-          min-height: calc(100vh - 56px);
-          background: ${colors.gradientLight};
-        }
-        .dashboard-sidebar {
-          width: 280px;
-          background: ${colors.gradient};
-          color: ${colors.textLight};
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          position: fixed;
-          height: calc(100vh - 56px);
-          overflow-y: auto;
-          box-shadow: 4px 0 20px rgba(0,0,0,0.1);
-        }
-        .dashboard-sidebar.collapsed {
-          width: 80px;
-        }
-        .sidebar-header {
-          padding: 24px 20px;
-          border-bottom: 1px solid rgba(255,255,255,0.15);
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-        .logo-container {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-        }
-        .logo-icon {
-          font-size: 32px;
-          color: ${colors.warning};
-          animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-          0%, 100% { transform: scale(1); opacity: 1; }
-          50% { transform: scale(1.05); opacity: 0.9; }
-        }
-        .logo-text {
-          font-size: 20px;
-          font-weight: 700;
-          margin: 0;
-          background: linear-gradient(135deg, #fff, ${colors.accent});
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-        }
-        .sidebar-toggle {
-          background: rgba(255,255,255,0.1);
-          border: none;
-          color: ${colors.textLight};
-          cursor: pointer;
-          padding: 8px;
-          border-radius: 8px;
-          transition: all 0.3s;
-        }
-        .sidebar-toggle:hover {
-          background: rgba(255,255,255,0.2);
-        }
-        .user-info {
-          padding: 24px 20px;
-          border-bottom: 1px solid rgba(255,255,255,0.15);
-        }
-        .avatar-wrapper {
-          position: relative;
-          display: inline-block;
-        }
-        .avatar-icon {
-          font-size: 64px;
-          color: ${colors.warning};
-        }
-        .avatar-img {
-          width: 64px;
-          height: 64px;
-          border-radius: 50%;
-          object-fit: cover;
-          border: 3px solid ${colors.warning};
-        }
-        .online-dot {
-          position: absolute;
-          bottom: 4px;
-          right: 4px;
-          width: 14px;
-          height: 14px;
-          background: #4CAF50;
-          border-radius: 50%;
-          border: 2px solid ${colors.primary};
-          animation: blink 1.5s infinite;
-        }
-        @keyframes blink {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.5; }
-        }
-        .user-name {
-          margin-top: 12px;
-          margin-bottom: 4px;
-          font-size: 16px;
-          font-weight: 600;
-        }
-        .user-role {
-          font-size: 12px;
-          opacity: 0.8;
-          background: rgba(255,255,255,0.15);
-          padding: 4px 12px;
-          border-radius: 20px;
-          display: inline-block;
-        }
-        .sidebar-link {
-          color: rgba(255,255,255,0.85);
-          padding: 12px 20px;
-          transition: all 0.3s;
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          border-left: 3px solid transparent;
-        }
-        .sidebar-link:hover {
-          background: rgba(255,255,255,0.1);
-          color: ${colors.textLight};
-          border-left-color: ${colors.warning};
-        }
-        .sidebar-link.active {
-          background: rgba(255,255,255,0.15);
-          color: ${colors.warning};
-          border-left-color: ${colors.warning};
-        }
-        .link-icon {
-          font-size: 20px;
-          min-width: 24px;
-        }
-        .link-label {
-          font-size: 14px;
-          font-weight: 500;
-        }
-        .sidebar-divider {
-          margin: 12px 20px;
-          border-color: rgba(255,255,255,0.1);
-        }
-        .logout-link {
-          color: rgba(255,100,100,0.9);
-        }
-        .logout-link:hover {
-          background: rgba(255,100,100,0.15);
-          color: #ff6b6b;
-        }
-        .dashboard-content {
-          flex: 1;
-          margin-left: 280px;
-          padding: 24px;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .dashboard-content.expanded {
-          margin-left: 80px;
-        }
-        .dashboard-header {
-          background: white;
-          padding: 20px 24px;
-          border-radius: 16px;
-          margin-bottom: 24px;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-          border: 1px solid ${colors.border};
-        }
-        .header-left {
-          flex: 1;
-        }
-        .page-title {
-          font-size: 24px;
-          font-weight: 700;
-          margin: 0;
-          color: ${colors.text};
-        }
-        .breadcrumb {
-          font-size: 13px;
-          color: #666;
-          margin-top: 4px;
-        }
-        .breadcrumb .active {
-          color: ${colors.primary};
-          font-weight: 500;
-        }
-        .header-actions {
-          display: flex;
-          gap: 16px;
-          align-items: center;
-        }
-        .action-btn {
-          position: relative;
-          background: ${colors.light};
-          border: none;
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: all 0.3s;
-          color: ${colors.primary};
-        }
-        .action-btn:hover {
-          background: ${colors.accent};
-          transform: translateY(-2px);
-        }
-        .action-btn .badge {
-          position: absolute;
-          top: -5px;
-          right: -5px;
-          background: ${colors.warning};
-          color: #fff;
-          font-size: 10px;
-          padding: 2px 6px;
-          border-radius: 10px;
-        }
-        .eco-score {
-          background: ${colors.gradientLight};
-          padding: 8px 16px;
-          border-radius: 20px;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          color: ${colors.primary};
-          font-weight: 600;
-          font-size: 14px;
-        }
-        .eco-score svg {
-          color: ${colors.warning};
-        }
-        .dashboard-body {
-          background: white;
-          border-radius: 16px;
-          padding: 24px;
-          min-height: 500px;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-          border: 1px solid ${colors.border};
-        }
+        .dashboard-wrapper { display: flex; min-height: calc(100vh - 56px); background: ${colors.gradientLight}; }
+        .dashboard-sidebar { width: 280px; background: ${colors.gradient}; color: ${colors.textLight}; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: fixed; height: calc(100vh - 56px); overflow-y: auto; box-shadow: 4px 0 20px rgba(0,0,0,0.1); }
+        .dashboard-sidebar.collapsed { width: 80px; }
+        .sidebar-header { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.15); display: flex; justify-content: space-between; align-items: center; }
+        .logo-container { display: flex; align-items: center; gap: 12px; }
+        .logo-text { font-size: 20px; font-weight: 700; margin: 0; background: linear-gradient(135deg, #fff, ${colors.accent}); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .sidebar-toggle { background: rgba(255,255,255,0.1); border: none; color: ${colors.textLight}; cursor: pointer; padding: 8px; border-radius: 8px; transition: all 0.3s; }
+        .sidebar-toggle:hover { background: rgba(255,255,255,0.2); }
+        .user-info { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+        .avatar-wrapper { position: relative; display: inline-block; }
+        .avatar-icon { font-size: 64px; color: ${colors.warning}; }
+        .avatar-img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 3px solid ${colors.warning}; }
+        .online-dot { position: absolute; bottom: 4px; right: 4px; width: 14px; height: 14px; background: #4cb5f9; border-radius: 50%; border: 2px solid ${colors.primary}; animation: blink 1.5s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .user-name { margin-top: 12px; margin-bottom: 4px; font-size: 16px; font-weight: 600; }
+        .user-role { font-size: 12px; opacity: 0.8; background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 20px; display: inline-block; }
+        .sidebar-link { color: rgba(255,255,255,0.85); padding: 12px 20px; transition: all 0.3s; display: flex; align-items: center; gap: 12px; border-left: 3px solid transparent; }
+        .sidebar-link:hover { background: rgba(255,255,255,0.1); color: ${colors.textLight}; border-left-color: ${colors.warning}; }
+        .sidebar-link.active { background: rgba(255,255,255,0.15); color: ${colors.warning}; border-left-color: ${colors.warning}; }
+        .link-icon { font-size: 20px; min-width: 24px; }
+        .link-label { font-size: 14px; font-weight: 500; }
+        .sidebar-divider { margin: 12px 20px; border-color: rgba(255,255,255,0.1); }
+        .logout-link { color: rgba(255,100,100,0.9); }
+        .logout-link:hover { background: rgba(255,100,100,0.15); color: #ff6b6b; }
+        .dashboard-content { flex: 1; margin-left: 280px; padding: 24px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .dashboard-content.expanded { margin-left: 80px; }
+        .dashboard-header { background: white; padding: 20px 24px; border-radius: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid ${colors.border}; }
+        .header-left { flex: 1; }
+        .page-title { font-size: 24px; font-weight: 700; margin: 0; color: ${colors.text}; }
+        .breadcrumb { font-size: 13px; color: #666; margin-top: 4px; }
+        .breadcrumb .active { color: ${colors.primary}; font-weight: 500; }
+        .header-actions { display: flex; gap: 16px; align-items: center; }
+        .action-btn { position: relative; background: ${colors.light}; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s; color: ${colors.primary}; }
+        .action-btn:hover { background: ${colors.accent}; transform: translateY(-2px); }
+        .eco-score { background: ${colors.gradientLight}; padding: 8px 16px; border-radius: 20px; display: flex; align-items: center; gap: 8px; color: ${colors.primary}; font-weight: 600; font-size: 14px; }
+        .eco-score svg { color: ${colors.warning}; }
+        .dashboard-body { background: white; border-radius: 16px; padding: 24px; min-height: 500px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid ${colors.border}; }
         @media (max-width: 768px) {
-          .dashboard-sidebar {
-            transform: translateX(-100%);
-            z-index: 1000;
-          }
-          .dashboard-sidebar.mobile-open {
-            transform: translateX(0);
-          }
-          .dashboard-content {
-            margin-left: 0;
-          }
+          .dashboard-sidebar { transform: translateX(-100%); z-index: 1000; }
+          .dashboard-sidebar.mobile-open { transform: translateX(0); }
+          .dashboard-content { margin-left: 0; }
         }
       `}</style>
     </div>

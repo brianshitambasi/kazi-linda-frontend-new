@@ -71,7 +71,7 @@ const VideoPlayer = ({ url, className = '', style = {} }) => {
       <style>{`
         .video-container video { cursor: pointer; }
         .video-controls { transition: opacity 0.3s ease; }
-        .volume-slider { -webkit-appearance: none; background: #f39c12; height: 4px; border-radius: 2px; }
+        .volume-slider { -webkit-appearance: none; background: #0095f6; height: 4px; border-radius: 2px; }
         .volume-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; background: white; border-radius: 50%; cursor: pointer; }
       `}</style>
     </div>

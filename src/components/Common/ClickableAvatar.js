@@ -1,4 +1,5 @@
 import React from 'react';
+import { useStory } from '../../context/StoryContext';
 
 const ClickableAvatar = ({ 
   userId, 
@@ -12,6 +13,9 @@ const ClickableAvatar = ({
   onClick,
   asLink = true 
 }) => {
+  const { hasStory } = useStory();
+  const userHasStory = hasStory(userId);
+
   const avatarStyles = {
     cursor: onClick ? 'pointer' : (asLink && userId ? 'pointer' : 'default'),
     objectFit: 'cover',
@@ -21,7 +25,6 @@ const ClickableAvatar = ({
     ...style
   };
 
-  // Get initials for fallback when no image
   const getInitials = () => {
     if (name) {
       return name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
@@ -33,7 +36,7 @@ const ClickableAvatar = ({
     <img
       src={src}
       alt="Profile"
-      style={avatarStyles}
+      style={{ ...avatarStyles, border: '2px solid white' }}
       className={className}
       onError={(e) => {
         e.target.style.display = 'none';
@@ -45,13 +48,14 @@ const ClickableAvatar = ({
   ) : (
     <div style={{
       ...avatarStyles,
-      background: `linear-gradient(135deg, #f39c12 0%, #e67e22 100%)`,
+      background: `linear-gradient(135deg, #0095f6 0%, #0077b5 100%)`,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       color: '#fff',
       fontWeight: 'bold',
       fontSize: size * 0.4,
+      border: '2px solid white'
     }}>
       {getInitials()}
     </div>
@@ -63,22 +67,27 @@ const ClickableAvatar = ({
 
   const AvatarWrapper = () => (
     <div style={styles.container}>
-      {avatarContent}
+      {/* STORY RING */}
+      <div style={{
+        padding: userHasStory ? '2.5px' : '0',
+        background: userHasStory ? 'linear-gradient(45deg, #0095f6, #0077b5, #f1c40f)' : 'transparent',
+        borderRadius: '50%',
+        display: 'inline-block'
+      }}>
+        {avatarContent}
+      </div>
       {onlineIndicator}
     </div>
   );
 
-  // If onClick is provided, just return clickable div
   if (onClick) {
     return <div onClick={onClick} style={{ cursor: 'pointer' }}><AvatarWrapper /></div>;
   }
 
-  // If asLink is false or no userId, just return the avatar
   if (!asLink || !userId) {
     return <AvatarWrapper />;
   }
 
-  // Use <a> tag directly instead of react-router-dom Link to avoid nesting issues
   return (
     <a href={`/profile/${userId}`} style={styles.link} onClick={(e) => {
       e.preventDefault();
@@ -90,18 +99,12 @@ const ClickableAvatar = ({
 };
 
 const styles = {
-  link: {
-    textDecoration: 'none',
-    cursor: 'pointer',
-  },
-  container: {
-    position: 'relative',
-    display: 'inline-block',
-  },
+  link: { textDecoration: 'none', cursor: 'pointer' },
+  container: { position: 'relative', display: 'inline-block' },
   onlineIndicator: {
     position: 'absolute',
-    bottom: '2px',
-    right: '2px',
+    bottom: '0px',
+    right: '0px',
     width: '12px',
     height: '12px',
     backgroundColor: '#31a24c',

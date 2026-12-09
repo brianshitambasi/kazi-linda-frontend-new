@@ -187,12 +187,12 @@ const StoriesBar = () => {
         .stories-scroll { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; }
         .stories-scroll::-webkit-scrollbar { display: none; }
         .story-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; min-width: 72px; }
-        .story-ring { width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(45deg, #f39c12, #e67e22, #f1c40f); padding: 2px; }
-        .story-ring.unviewed { background: linear-gradient(45deg, #f39c12, #e67e22, #f1c40f); }
+        .story-ring { width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(45deg, #0095f6, #0077b5, #f1c40f); padding: 2px; }
+        .story-ring.unviewed { background: linear-gradient(45deg, #0095f6, #0077b5, #f1c40f); }
         .story-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid white; }
         .story-avatar-placeholder { width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
         .your-story { position: relative; }
-        .story-add-btn { position: absolute; bottom: 2px; right: 2px; background: #f39c12; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; font-size: 12px; }
+        .story-add-btn { position: absolute; bottom: 2px; right: 2px; background: #0095f6; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; font-size: 12px; }
         .story-name { font-size: 12px; color: #65676b; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       `}</style>
     </>

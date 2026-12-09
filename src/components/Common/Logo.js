@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 
 const Logo = ({ size = 40, variant = 'default', className = '', asLink = true }) => {
   const colors = {
-    primary: '#2E7D32',
-    secondary: '#4CAF50',
-    gradient: 'linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #4CAF50 100%)'
+    primary: '#0095f6',
+    secondary: '#4cb5f9',
+    gradient: 'linear-gradient(135deg, #00376b 0%, #0095f6 50%, #4cb5f9 100%)'
   };
 
   const styles = {
@@ -64,7 +64,7 @@ const Logo = ({ size = 40, variant = 'default', className = '', asLink = true })
       text: {
         fontSize: size * 0.45,
         fontWeight: 800,
-        color: '#f39c12',
+        color: '#0095f6',
         letterSpacing: '1px',
         fontFamily: "'Poppins', 'Segoe UI', sans-serif"
       }

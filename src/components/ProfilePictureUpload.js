@@ -10,7 +10,7 @@ const ProfilePictureUpload = ({ onUpdate, currentImage, buttonSize = 'sm' }) => 
   const [selectedFile, setSelectedFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const fileInputRef = useRef(null);
-  const { token } = useAuth();
+  const { token, updateUser } = useAuth();
 
   const handleFileSelect = (e) => {
     const file = e.target.files[0];
@@ -68,6 +68,12 @@ const ProfilePictureUpload = ({ onUpdate, currentImage, buttonSize = 'sm' }) => 
       
       if (data.success || data.user) {
         toast.success('Profile picture updated successfully!');
+        
+        // Update global Auth Context so Navbar & Sidebar instantly reflect the change
+        if (updateUser) {
+          updateUser({ profilePicture: cloudinaryData.secure_url });
+        }
+        
         if (onUpdate) onUpdate(cloudinaryData.secure_url);
         setShowModal(false);
         setSelectedFile(null);

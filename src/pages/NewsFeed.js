@@ -5,17 +5,18 @@ import { useAuth } from '../context/AuthContext';
 import ClickableAvatar from '../components/Common/ClickableAvatar';
 import FollowButton from '../components/Common/FollowButton';
 import StoriesRing from '../components/Stories/StoriesRing';
+import PostMenu from '../components/Posts/PostMenu';
 import {
   FaHeart, FaComment, FaShare, FaSmile, FaImage,
   FaEllipsisH, FaGlobe, FaPaperPlane, FaThumbsUp, FaLaughBeam,
   FaSadTear, FaAngry, FaRegSmile, FaVideo, FaHome,
   FaUsers, FaBell, FaFacebookMessenger, FaSearch,
-  FaTimes, FaNewspaper, FaBriefcase, FaShieldAlt, FaEnvelope, FaLeaf
+  FaTimes, FaNewspaper, FaBriefcase, FaShieldAlt, FaEnvelope, FaLeaf,
+  FaBookmark, FaRegBookmark
 } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import moment from 'moment';
 
-// Eco-friendly color palette
 const colors = {
   primary: '#2E7D32',
   secondary: '#4CAF50',
@@ -33,13 +34,14 @@ const colors = {
 
 const KL_BRAND = colors.primary;
 
+// FIXED: Replaced the broken dots with actual emojis
 const reactionsList = [
-  { type: 'like',  icon: FaThumbsUp,  color: '#1877f2', label: 'Like',  emoji: 'Ì±ç' },
+  { type: 'like',  icon: FaThumbsUp,  color: '#1877f2', label: 'Like',  emoji: 'üëç' },
   { type: 'love',  icon: FaHeart,     color: '#f33e58', label: 'Love',  emoji: '‚ù§Ô∏è' },
-  { type: 'haha',  icon: FaLaughBeam, color: '#f7b928', label: 'Haha',  emoji: 'Ì∏Ç' },
-  { type: 'wow',   icon: FaRegSmile,  color: '#f7b928', label: 'Wow',   emoji: 'Ì∏Æ' },
-  { type: 'sad',   icon: FaSadTear,   color: '#1877f2', label: 'Sad',   emoji: 'Ì∏¢' },
-  { type: 'angry', icon: FaAngry,     color: '#e41e3f', label: 'Angry', emoji: 'Ì∏°' },
+  { type: 'haha',  icon: FaLaughBeam, color: '#f7b928', label: 'Haha',  emoji: 'üòÇ' },
+  { type: 'wow',   icon: FaRegSmile,  color: '#f7b928', label: 'Wow',   emoji: 'üòÆ' },
+  { type: 'sad',   icon: FaSadTear,   color: '#1877f2', label: 'Sad',   emoji: 'üò¢' },
+  { type: 'angry', icon: FaAngry,     color: '#e41e3f', label: 'Angry', emoji: 'üò°' },
 ];
 
 const NewsFeed = () => {
@@ -60,6 +62,7 @@ const NewsFeed = () => {
   const [showShareModal, setShowShareModal] = useState(false);
   const [shareText, setShareText] = useState('');
   const [reactions, setReactions] = useState({});
+  const [savedPosts, setSavedPosts] = useState([]); // NEW: For the Save button
   const [activeNav, setActiveNav] = useState('feed');
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [mediaPreview, setMediaPreview] = useState(null);
@@ -94,19 +97,15 @@ const NewsFeed = () => {
       const statuses = {};
       for (const u of data) {
         try {
-          const r = await fetch(
-            `https://kazi-linda.onrender.com/api/social/following/check/${u._id}`,
-            { headers: { Authorization: `Bearer ${token}` } }
-          );
+          const r = await fetch(`https://kazi-linda.onrender.com/api/social/following/check/${u._id}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
           const d = await r.json();
           statuses[u._id] = d.following;
-        } catch {
-          statuses[u._id] = false;
-        }
+        } catch { statuses[u._id] = false; }
       }
       setFollowingStatus(statuses);
     } catch (err) {
-      console.error(err);
       setSuggestedUsers([]);
     }
   }, [token]);
@@ -120,9 +119,7 @@ const NewsFeed = () => {
         const data = await res.json();
         setOnlineFriends(Array.isArray(data) ? data : []);
       }
-    } catch (err) {
-      console.error('Error fetching online friends:', err);
-    }
+    } catch (err) { }
   }, [token]);
 
   useEffect(() => {
@@ -138,14 +135,6 @@ const NewsFeed = () => {
     if (!file) return;
     if (file.size > 50 * 1024 * 1024) {
       toast.error('File size must be less than 50MB');
-      return;
-    }
-    if (type === 'photo' && !file.type.startsWith('image/')) {
-      toast.error('Please select an image file');
-      return;
-    }
-    if (type === 'video' && !file.type.startsWith('video/')) {
-      toast.error('Please select a video file');
       return;
     }
     setSelectedMedia(file);
@@ -164,17 +153,12 @@ const NewsFeed = () => {
       xhr.open('POST', `https://api.cloudinary.com/v1_1/denczbmin/${type === 'video' ? 'video' : 'image'}/upload`);
       xhr.upload.onprogress = (event) => {
         if (event.lengthComputable) {
-          const progress = Math.round((event.loaded / event.total) * 100);
-          setUploadProgress(progress);
+          setUploadProgress(Math.round((event.loaded / event.total) * 100));
         }
       };
       xhr.onload = () => {
-        if (xhr.status === 200) {
-          const response = JSON.parse(xhr.responseText);
-          resolve(response.secure_url);
-        } else {
-          reject(new Error('Upload failed'));
-        }
+        if (xhr.status === 200) resolve(JSON.parse(xhr.responseText).secure_url);
+        else reject(new Error('Upload failed'));
       };
       xhr.onerror = () => reject(new Error('Upload failed'));
       xhr.send(formData);
@@ -197,10 +181,7 @@ const NewsFeed = () => {
       }
       const response = await fetch('https://kazi-linda.onrender.com/api/social/posts', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           content: newPost,
           media: mediaUrl ? [mediaUrl] : [],
@@ -222,7 +203,6 @@ const NewsFeed = () => {
         toast.error(data.message || 'Failed to post');
       }
     } catch (err) {
-      console.error('Create post error:', err);
       toast.error('Failed to upload. Please try again.');
     } finally {
       setPosting(false);
@@ -234,10 +214,7 @@ const NewsFeed = () => {
     try {
       const response = await fetch(`https://kazi-linda.onrender.com/api/social/posts/${postId}/like`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
       });
       if (response.ok) {
         setReactions({ ...reactions, [postId]: reactionType });
@@ -245,7 +222,6 @@ const NewsFeed = () => {
       }
       setShowReactionMenu(null);
     } catch (err) {
-      console.error(err);
       toast.error('Failed to react');
     }
   };
@@ -253,21 +229,16 @@ const NewsFeed = () => {
   const handleAddComment = async () => {
     if (!commentText.trim()) return;
     try {
-      const response = await fetch(
-        `https://kazi-linda.onrender.com/api/social/posts/${selectedPost._id}/comment`,
-        {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: commentText }),
-        }
-      );
+      const response = await fetch(`https://kazi-linda.onrender.com/api/social/posts/${selectedPost._id}/comment`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: commentText }),
+      });
       if (response.ok) {
         setCommentText('');
         setShowCommentModal(false);
         fetchFeed();
         toast.success('Comment added!');
-      } else {
-        toast.error('Failed to add comment');
       }
     } catch {
       toast.error('Failed to add comment');
@@ -290,11 +261,20 @@ const NewsFeed = () => {
         setShareText('');
         fetchFeed();
         toast.success('Post shared!');
-      } else {
-        toast.error('Failed to share');
       }
     } catch {
       toast.error('Failed to share');
+    }
+  };
+
+  // NEW: Toggle Save Bookmark
+  const toggleSave = (postId) => {
+    if (savedPosts.includes(postId)) {
+      setSavedPosts(savedPosts.filter(id => id !== postId));
+      toast.success('Removed from saved');
+    } else {
+      setSavedPosts([...savedPosts, postId]);
+      toast.success('Saved to collection');
     }
   };
 
@@ -350,16 +330,7 @@ const NewsFeed = () => {
 
         <div style={styles.navCenter}>
           {navTabs.map(tab => (
-            <Link
-              key={tab.id}
-              to={tab.link}
-              style={{
-                ...styles.navTab,
-                ...(activeNav === tab.id ? styles.navTabActive : {}),
-              }}
-              onClick={() => setActiveNav(tab.id)}
-              title={tab.label}
-            >
+            <Link key={tab.id} to={tab.link} style={{ ...styles.navTab, ...(activeNav === tab.id ? styles.navTabActive : {}) }} onClick={() => setActiveNav(tab.id)} title={tab.label}>
               <tab.icon size={24} style={{ color: activeNav === tab.id ? KL_BRAND : '#65676b' }} />
               {activeNav === tab.id && <div style={styles.navTabLine} />}
             </Link>
@@ -367,17 +338,9 @@ const NewsFeed = () => {
         </div>
 
         <div style={styles.navRight}>
-          <button style={styles.navIconBtn} title="Menu">
-            <div style={styles.navIconInner}><FaEllipsisH size={18} color="#050505" /></div>
-          </button>
-          <button style={styles.navIconBtn} title="Messenger">
-            <div style={styles.navIconInner}><FaFacebookMessenger size={18} color="#050505" /></div>
-            <span style={styles.badge}>3</span>
-          </button>
-          <button style={styles.navIconBtn} title="Notifications">
-            <div style={styles.navIconInner}><FaBell size={18} color="#050505" /></div>
-            <span style={styles.badge}>9</span>
-          </button>
+          <button style={styles.navIconBtn} title="Menu"><div style={styles.navIconInner}><FaEllipsisH size={18} color="#050505" /></div></button>
+          <button style={styles.navIconBtn} title="Messenger"><div style={styles.navIconInner}><FaFacebookMessenger size={18} color="#050505" /></div><span style={styles.badge}>3</span></button>
+          <button style={styles.navIconBtn} title="Notifications"><div style={styles.navIconInner}><FaBell size={18} color="#050505" /></div><span style={styles.badge}>9</span></button>
           <ClickableAvatar userId={user?._id} src={user?.profilePicture} name={user?.name} size={40} />
         </div>
       </nav>
@@ -391,9 +354,7 @@ const NewsFeed = () => {
 
           {leftLinks.map(({ icon: Icon, label, color, link }) => (
             <Link key={label} to={link} style={styles.sidebarNavItem}>
-              <span style={{ ...styles.sidebarIconWrap, background: color + '22' }}>
-                <Icon size={18} color={color} />
-              </span>
+              <span style={{ ...styles.sidebarIconWrap, background: color + '22' }}><Icon size={18} color={color} /></span>
               <span style={styles.sidebarLinkText}>{label}</span>
             </Link>
           ))}
@@ -409,10 +370,7 @@ const NewsFeed = () => {
           ))}
 
           <div style={styles.sidebarDivider} />
-          <div style={styles.sidebarFooter}>
-            <FaLeaf /> Privacy ¬∑ Terms ¬∑ Advertising<br />
-            ¬© {new Date().getFullYear()} KaziLinda
-          </div>
+          <div style={styles.sidebarFooter}><FaLeaf /> Privacy ¬∑ Terms ¬∑ Advertising<br />¬© {new Date().getFullYear()} KaziLinda</div>
         </aside>
 
         <main style={styles.feedCol}>
@@ -422,14 +380,7 @@ const NewsFeed = () => {
             <div style={styles.createPostTop}>
               <ClickableAvatar userId={user?._id} src={user?.profilePicture} name={user?.name} size={40} />
               <div style={styles.createPostInput} onClick={() => document.getElementById('kl-post-textarea').focus()}>
-                <textarea
-                  id="kl-post-textarea"
-                  rows={1}
-                  placeholder={`What's on your mind, ${user?.name?.split(' ')[0]}?`}
-                  value={newPost}
-                  onChange={e => setNewPost(e.target.value)}
-                  style={styles.createTextarea}
-                />
+                <textarea id="kl-post-textarea" rows={1} placeholder={`What's on your mind, ${user?.name?.split(' ')[0]}?`} value={newPost} onChange={e => setNewPost(e.target.value)} style={styles.createTextarea} />
               </div>
             </div>
             
@@ -437,15 +388,9 @@ const NewsFeed = () => {
               <div style={styles.mediaPreviewContainer}>
                 <div style={styles.mediaPreviewHeader}>
                   <span>Media preview</span>
-                  <button onClick={() => { setMediaPreview(null); setSelectedMedia(null); }} style={styles.removeMediaBtn}>
-                    <FaTimes />
-                  </button>
+                  <button onClick={() => { setMediaPreview(null); setSelectedMedia(null); }} style={styles.removeMediaBtn}><FaTimes /></button>
                 </div>
-                {mediaType === 'video' ? (
-                  <video src={mediaPreview} controls style={styles.mediaPreview} />
-                ) : (
-                  <img src={mediaPreview} alt="Preview" style={styles.mediaPreview} />
-                )}
+                {mediaType === 'video' ? <video src={mediaPreview} controls style={styles.mediaPreview} /> : <img src={mediaPreview} alt="Preview" style={styles.mediaPreview} />}
               </div>
             )}
             
@@ -453,29 +398,18 @@ const NewsFeed = () => {
             <div style={styles.createPostActions}>
               <input type="file" ref={fileInputRef} accept="image/*" style={{ display: 'none' }} onChange={(e) => handleMediaSelect(e, 'photo')} />
               <input type="file" ref={videoInputRef} accept="video/*" style={{ display: 'none' }} onChange={(e) => handleMediaSelect(e, 'video')} />
-              <button style={styles.cpActionBtn} onClick={() => videoInputRef.current?.click()}>
-                <FaVideo color="#45bd62" size={20} />
-                <span style={{ color: '#45bd62', fontWeight: 600 }}>Live video</span>
-              </button>
-              <button style={styles.cpActionBtn} onClick={() => fileInputRef.current?.click()}>
-                <FaImage color="#1877f2" size={20} />
-                <span style={{ color: '#1877f2', fontWeight: 600 }}>Photo/Video</span>
-              </button>
-              <button style={styles.cpActionBtn}>
-                <FaSmile color={KL_BRAND} size={20} />
-                <span style={{ color: KL_BRAND, fontWeight: 600 }}>Feeling</span>
-              </button>
-              <button style={styles.postBtn} onClick={handleCreatePost} disabled={posting}>
-                {posting ? <Spinner animation="border" size="sm" /> : 'Post'}
-              </button>
+              <button style={styles.cpActionBtn} onClick={() => videoInputRef.current?.click()}><FaVideo color="#45bd62" size={20} /><span style={{ color: '#45bd62', fontWeight: 600 }}>Live video</span></button>
+              <button style={styles.cpActionBtn} onClick={() => fileInputRef.current?.click()}><FaImage color="#1877f2" size={20} /><span style={{ color: '#1877f2', fontWeight: 600 }}>Photo/Video</span></button>
+              <button style={styles.cpActionBtn}><FaSmile color={KL_BRAND} size={20} /><span style={{ color: KL_BRAND, fontWeight: 600 }}>Feeling</span></button>
+              <button style={styles.postBtn} onClick={handleCreatePost} disabled={posting}>{posting ? <Spinner animation="border" size="sm" /> : 'Post'}</button>
             </div>
-            {posting && uploadProgress > 0 && (
-              <ProgressBar now={uploadProgress} label={`${uploadProgress}%`} style={styles.uploadProgress} />
-            )}
+            {posting && uploadProgress > 0 && <ProgressBar now={uploadProgress} label={`${uploadProgress}%`} style={styles.uploadProgress} />}
           </div>
 
           {posts.map(post => {
             const reaction = activeReaction(post._id);
+            const isSaved = savedPosts.includes(post._id);
+            
             return (
               <div key={post._id} style={styles.card}>
                 <div style={styles.postHeader}>
@@ -483,88 +417,92 @@ const NewsFeed = () => {
                     <ClickableAvatar userId={post.author?._id} src={post.author?.profilePicture} name={post.author?.name} size={40} />
                     <div style={{ marginLeft: 8 }}>
                       <div style={styles.postAuthorName}>{post.author?.name}</div>
-                      <div style={styles.postMeta}>
-                        {moment(post.createdAt).fromNow()} ¬∑ <FaGlobe size={10} color="#65676b" />
-                      </div>
+                      <div style={styles.postMeta}>{moment(post.createdAt).fromNow()} ¬∑ <FaGlobe size={10} color="#65676b" /></div>
                     </div>
                   </div>
-                  <button style={styles.moreBtn}>
-                    <FaEllipsisH size={18} color="#65676b" />
-                  </button>
+                  {/* REPLACED WITH POST MENU COMPONENT */}
+                  <PostMenu post={post} onDelete={(id) => setPosts(posts.filter(p => p._id !== id))} />
                 </div>
 
                 <div style={styles.postContent}>{post.content}</div>
 
                 {post.media?.length > 0 && (
                   <div style={styles.postMedia}>
-                    {post.mediaType === 'video' ? (
-                      <video src={post.media[0]} controls style={styles.postMediaEl} />
-                    ) : (
-                      <img src={post.media[0]} alt="Post" style={styles.postMediaEl} />
-                    )}
+                    {post.mediaType === 'video' ? <video src={post.media[0]} controls style={styles.postMediaEl} /> : <img src={post.media[0]} alt="Post" style={styles.postMediaEl} />}
                   </div>
                 )}
 
                 <div style={styles.postStats}>
                   <div style={styles.statsLeft}>
                     {post.likes?.length > 0 && (
-                      <>
-                        <div style={styles.reactionCircle}>Ì±ç</div>
-                        <span style={styles.statsCount}>{post.likes.length}</span>
-                      </>
+                      <><div style={styles.reactionCircle}>üëç</div><span style={styles.statsCount}>{post.likes.length}</span></>
                     )}
                   </div>
                   <div style={styles.statsRight}>
-                    <span style={styles.statsLink} onClick={() => { setSelectedPost(post); setShowCommentModal(true); }}>
-                      {post.comments?.length || 0} comments
-                    </span>
-                    <span style={{ ...styles.statsLink, marginLeft: 12 }} onClick={() => { setSelectedPost(post); setShowShareModal(true); }}>
-                      {post.shares?.length || 0} shares
-                    </span>
+                    <span style={styles.statsLink} onClick={() => { setSelectedPost(post); setShowCommentModal(true); }}>{post.comments?.length || 0} comments</span>
+                    <span style={{ ...styles.statsLink, marginLeft: 12 }} onClick={() => { setSelectedPost(post); setShowShareModal(true); }}>{post.shares?.length || 0} shares</span>
                   </div>
                 </div>
 
+                {/* ========================================== */}
+                {/* üî• THE INSTAGRAM STYLE ACTION BAR üî• */}
+                {/* ========================================== */}
                 <div style={styles.postActions}>
-                  <div style={{ position: 'relative', flex: 1 }}>
-                    <button
-                      style={{ ...styles.postActionBtn, color: reaction ? reaction.color : '#65676b' }}
-                      onMouseEnter={() => openReaction(post._id)}
-                      onMouseLeave={() => closeReaction(post._id)}
-                      onClick={() => handleReaction(post._id, 'like')}
-                    >
-                      {reaction ? <>{reaction.emoji} {reaction.label}</> : <><FaThumbsUp size={18} /> Like</>}
+                  
+                  {/* Left Side: Like, Comment, Share */}
+                  <div style={styles.actionGroup}>
+                    {/* Like Button with Hover Reactions */}
+                    <div style={{ position: 'relative' }}>
+                      <button
+                        style={{ ...styles.iconBtn, color: reaction ? reaction.color : '#262626' }}
+                        onMouseEnter={() => openReaction(post._id)}
+                        onMouseLeave={() => closeReaction(post._id)}
+                        onClick={() => handleReaction(post._id, 'like')}
+                      >
+                        {reaction ? <span style={{ fontSize: 22 }}>{reaction.emoji}</span> : <FaHeart size={24} />}
+                      </button>
+
+                      {showReactionMenu === post._id && (
+                        <div style={styles.reactionPopup} onMouseEnter={() => openReaction(post._id)} onMouseLeave={() => closeReaction(post._id)}>
+                          {reactionsList.map(r => (
+                            <button
+                              key={r.type}
+                              style={{
+                                ...styles.reactionOption,
+                                transform: reactionHover === `${post._id}-${r.type}` ? 'scale(1.35) translateY(-6px)' : 'scale(1)',
+                              }}
+                              onMouseEnter={() => setReactionHover(`${post._id}-${r.type}`)}
+                              onMouseLeave={() => setReactionHover(null)}
+                              onClick={() => handleReaction(post._id, r.type)}
+                              title={r.label}
+                            >
+                              <span style={{ fontSize: 28 }}>{r.emoji}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Comment Button */}
+                    <button style={styles.iconBtn} onClick={() => { setSelectedPost(post); setShowCommentModal(true); }}>
+                      <FaComment size={24} />
                     </button>
 
-                    {showReactionMenu === post._id && (
-                      <div style={styles.reactionPopup} onMouseEnter={() => openReaction(post._id)} onMouseLeave={() => closeReaction(post._id)}>
-                        {reactionsList.map(r => (
-                          <button
-                            key={r.type}
-                            style={{
-                              ...styles.reactionOption,
-                              transform: reactionHover === `${post._id}-${r.type}` ? 'scale(1.35) translateY(-6px)' : 'scale(1)',
-                            }}
-                            onMouseEnter={() => setReactionHover(`${post._id}-${r.type}`)}
-                            onMouseLeave={() => setReactionHover(null)}
-                            onClick={() => handleReaction(post._id, r.type)}
-                            title={r.label}
-                          >
-                            <span style={{ fontSize: 28 }}>{r.emoji}</span>
-                            {reactionHover === `${post._id}-${r.type}` && <span style={styles.reactionLabel}>{r.label}</span>}
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                    {/* Share Button */}
+                    <button style={styles.iconBtn} onClick={() => { setSelectedPost(post); setShowShareModal(true); }}>
+                      <FaPaperPlane size={24} style={{ transform: 'rotate(-15deg)' }} />
+                    </button>
                   </div>
 
-                  <button style={styles.postActionBtn} onClick={() => { setSelectedPost(post); setShowCommentModal(true); }}>
-                    <FaComment size={18} /> Comment
-                  </button>
+                  {/* Right Side: Save / Bookmark */}
+                  <div style={styles.actionGroup}>
+                    <button style={styles.iconBtn} onClick={() => toggleSave(post._id)}>
+                      {isSaved ? <FaBookmark size={24} color="#262626" /> : <FaRegBookmark size={24} color="#262626" />}
+                    </button>
+                  </div>
 
-                  <button style={styles.postActionBtn} onClick={() => { setSelectedPost(post); setShowShareModal(true); }}>
-                    <FaShare size={18} /> Share
-                  </button>
                 </div>
+
               </div>
             );
           })}
@@ -618,7 +556,7 @@ const NewsFeed = () => {
         </aside>
       </div>
 
-      {/* Comment Modal */}
+      {/* Modals remain the same */}
       <Modal show={showCommentModal} onHide={() => setShowCommentModal(false)} centered size="lg">
         <Modal.Header closeButton style={styles.modalHeader}>
           <Modal.Title style={{ fontSize: 20, fontWeight: 700 }}>{selectedPost?.author?.name}'s post</Modal.Title>
@@ -643,22 +581,13 @@ const NewsFeed = () => {
           <div style={{ padding: '0 16px' }}>
             <InputGroup>
               <ClickableAvatar userId={user?._id} src={user?.profilePicture} name={user?.name} size={32} />
-              <Form.Control
-                placeholder="Write a comment‚Ä¶"
-                value={commentText}
-                onChange={e => setCommentText(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && handleAddComment()}
-                style={{ borderRadius: '20px', marginLeft: 8, background: '#f0f2f5', border: 'none' }}
-              />
-              <Button onClick={handleAddComment} style={{ background: KL_BRAND, border: 'none', borderRadius: '50%', width: 36, height: 36, padding: 0, marginLeft: 8 }}>
-                <FaPaperPlane size={14} />
-              </Button>
+              <Form.Control placeholder="Write a comment‚Ä¶" value={commentText} onChange={e => setCommentText(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleAddComment()} style={{ borderRadius: '20px', marginLeft: 8, background: '#f0f2f5', border: 'none' }} />
+              <Button onClick={handleAddComment} style={{ background: KL_BRAND, border: 'none', borderRadius: '50%', width: 36, height: 36, padding: 0, marginLeft: 8 }}><FaPaperPlane size={14} /></Button>
             </InputGroup>
           </div>
         </Modal.Body>
       </Modal>
 
-      {/* Share Modal */}
       <Modal show={showShareModal} onHide={() => setShowShareModal(false)} centered>
         <Modal.Header closeButton style={styles.modalHeader}>
           <Modal.Title style={{ fontSize: 20, fontWeight: 700 }}>Share post</Modal.Title>
@@ -684,7 +613,6 @@ const NewsFeed = () => {
         </Modal.Footer>
       </Modal>
 
-      {/* Media Preview Modal */}
       <Modal show={showMediaModal} onHide={() => setShowMediaModal(false)} centered>
         <Modal.Header closeButton><Modal.Title>Add Media</Modal.Title></Modal.Header>
         <Modal.Body style={{ textAlign: 'center' }}>
@@ -710,7 +638,7 @@ const styles = {
   nav: { position: 'fixed', top: 0, left: 0, right: 0, height: 56, background: '#fff', borderBottom: `1px solid ${colors.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px', zIndex: 200, boxShadow: '0 2px 4px rgba(0,0,0,.08)' },
   navLeft: { display: 'flex', alignItems: 'center', gap: 8 }, navCenter: { display: 'flex', gap: 4 }, navRight: { display: 'flex', alignItems: 'center', gap: 8 },
   logoBox: { width: 40, height: 40, borderRadius: '50%', background: colors.gradient, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' },
-  logoText: { color: '#fff', fontWeight: 900, fontSize: 18, fontStyle: 'italic' }, searchBox: { position: 'relative', display: 'flex', alignItems: 'center' },
+  searchBox: { position: 'relative', display: 'flex', alignItems: 'center' },
   searchIcon: { position: 'absolute', left: 12, color: '#65676b', fontSize: 14 }, searchInput: { background: colors.light, border: 'none', borderRadius: 20, padding: '8px 16px 8px 36px', fontSize: 15, outline: 'none', width: 240, color: '#050505' },
   navTab: { width: 100, height: 48, border: 'none', background: 'transparent', borderRadius: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', textDecoration: 'none' },
   navTabActive: { background: colors.light }, navTabLine: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 3, background: colors.primary, borderRadius: '2px 2px 0 0' },
@@ -732,15 +660,19 @@ const styles = {
   uploadProgress: { margin: '8px 16px 12px' },
   postHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '12px 16px 0' }, postAuthorRow: { display: 'flex', alignItems: 'center' },
   postAuthorName: { fontWeight: 600, fontSize: 15, color: '#050505' }, postMeta: { fontSize: 13, color: '#65676b', display: 'flex', alignItems: 'center', gap: 4 },
-  moreBtn: { width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' },
   postContent: { padding: '10px 16px 12px', fontSize: 15, lineHeight: 1.5, color: '#050505' }, postMedia: { maxHeight: 500, overflow: 'hidden', display: 'flex', justifyContent: 'center', background: '#1a1a1a' },
   postMediaEl: { maxHeight: 500, width: '100%', objectFit: 'contain' }, postStats: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 16px', borderBottom: `1px solid ${colors.border}` },
   statsLeft: { display: 'flex', alignItems: 'center', gap: 4 }, statsCount: { fontSize: 15, color: '#65676b' }, statsRight: { display: 'flex', gap: 0 }, statsLink: { fontSize: 15, color: '#65676b', cursor: 'pointer' },
   reactionCircle: { width: 20, height: 20, borderRadius: '50%', background: '#1877f2', border: '2px solid #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11 },
-  postActions: { display: 'flex', padding: '4px 8px' }, postActionBtn: { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '6px 0', borderRadius: 4, border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 15, fontWeight: 600, color: '#65676b' },
-  reactionPopup: { position: 'absolute', bottom: 'calc(100% + 4px)', left: 0, background: '#fff', borderRadius: 40, boxShadow: '0 2px 12px rgba(0,0,0,.2)', display: 'flex', padding: '6px 8px', gap: 4, zIndex: 300 },
+  
+  // UPDATED INSTAGRAM STYLE ACTIONS
+  postActions: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 16px', borderTop: `1px solid ${colors.border}` },
+  actionGroup: { display: 'flex', alignItems: 'center', gap: 16 },
+  iconBtn: { background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#262626' },
+  
+  reactionPopup: { position: 'absolute', bottom: 'calc(100% + 12px)', left: -10, background: '#fff', borderRadius: 40, boxShadow: '0 2px 12px rgba(0,0,0,.2)', display: 'flex', padding: '6px 8px', gap: 4, zIndex: 300 },
   reactionOption: { background: 'none', border: 'none', cursor: 'pointer', padding: '6px', borderRadius: '50%', display: 'flex', flexDirection: 'column', alignItems: 'center', transition: 'transform .12s', position: 'relative' },
-  reactionLabel: { position: 'absolute', bottom: '100%', left: '50%', transform: 'translateX(-50%)', background: 'rgba(0,0,0,.75)', color: '#fff', fontSize: 11, fontWeight: 700, borderRadius: 4, padding: '2px 6px', whiteSpace: 'nowrap', marginBottom: 4 },
+  
   commentItem: { display: 'flex', gap: 8, marginBottom: 12 }, commentBubble: { background: colors.light, borderRadius: 18, padding: '8px 12px', flex: 1 }, commentTime: { fontSize: 12, color: '#65676b' },
   sharePreview: { border: `1px solid ${colors.border}`, borderRadius: 8, padding: '10px 12px', marginTop: 12 },
   rightSidebar: { width: 280, flexShrink: 0, padding: '12px 8px', position: 'sticky', top: 56, height: 'calc(100vh - 56px)', overflowY: 'auto' },

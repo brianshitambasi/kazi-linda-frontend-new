@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import moment from 'moment';
 
-const KL_BRAND = '#f39c12';
+const KL_BRAND = '#0095f6';
 
 const ApplicationsManager = ({ jobId, show, onHide, onStatusChange }) => {
   const { token } = useAuth();

@@ -9,7 +9,7 @@ import { Line, Bar, Doughnut } from 'react-chartjs-2';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend, ArcElement, Filler);
 
-const KL_BRAND = '#f39c12';
+const KL_BRAND = '#0095f6';
 
 const AdminAnalytics = () => {
   const { user, token } = useAuth();

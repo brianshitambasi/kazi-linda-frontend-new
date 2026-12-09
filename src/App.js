@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { StoryProvider } from './context/StoryContext';
 import Layout from './components/Layout/Layout';
 import ProtectedRoute from './components/Common/ProtectedRoute';
 import Home from './pages/Home';
@@ -39,7 +40,8 @@ const HomeRedirect = () => {
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <StoryProvider>
+        <BrowserRouter>
         <Layout>
           <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
           <Routes>
@@ -88,6 +90,7 @@ function App() {
           </Routes>
         </Layout>
       </BrowserRouter>
+      </StoryProvider>
     </AuthProvider>
   );
 }

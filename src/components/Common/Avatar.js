@@ -2,7 +2,7 @@ import React from 'react';
 import { Image } from 'react-bootstrap';
 import { FaUserCircle } from 'react-icons/fa';
 
-const KL_BRAND = '#f39c12';
+const KL_BRAND = '#0095f6';
 
 const Avatar = ({ src, size = 40, className = '', onClick, style = {} }) => {
   const avatarStyles = {

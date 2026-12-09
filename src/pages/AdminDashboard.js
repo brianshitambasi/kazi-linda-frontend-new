@@ -13,17 +13,17 @@ import toast from 'react-hot-toast';
 
 // Eco-friendly color palette
 const colors = {
-  primary: '#2E7D32',
-  secondary: '#4CAF50',
+  primary: '#0095f6',
+  secondary: '#4cb5f9',
   accent: '#81C784',
   warning: '#FFC107',
   danger: '#F44336',
-  dark: '#1B5E20',
-  light: '#E8F5E9',
-  gradient: 'linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #4CAF50 100%)',
-  gradientLight: 'linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%)',
-  text: '#1B5E20',
-  border: '#A5D6A7'
+  dark: '#00376b',
+  light: '#e6f4fa',
+  gradient: 'linear-gradient(135deg, #00376b 0%, #0095f6 50%, #4cb5f9 100%)',
+  gradientLight: 'linear-gradient(135deg, #e6f4fa 0%, #C8E6C9 100%)',
+  text: '#00376b',
+  border: '#dbdbdb'
 };
 
 const KL_BRAND = colors.primary;

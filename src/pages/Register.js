@@ -10,7 +10,7 @@ import {
 import toast from 'react-hot-toast';
 import ClickableAvatar from '../components/Common/ClickableAvatar';
 
-const KL_BRAND = '#f39c12';
+const KL_BRAND = '#0095f6';
 
 const Register = () => {
   const [form, setForm] = useState({ 

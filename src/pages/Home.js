@@ -11,9 +11,9 @@ import {
 import { jobAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
-const KL_BRAND = '#f39c12';
+const KL_BRAND = '#0095f6';
 const KL_DARK  = '#d68910';
-const KL_LIGHT = '#fef9e7';
+const KL_LIGHT = '#e6f4fa';
 const KL_BG    = '#f0f2f5';
 
 /* ── tiny Card wrapper ── */

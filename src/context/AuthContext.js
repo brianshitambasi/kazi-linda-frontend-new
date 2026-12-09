@@ -13,18 +13,31 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const loadUser = async () => {
-      const storedUser = localStorage.getItem('user');
       const storedToken = localStorage.getItem('token');
+      const storedUser = localStorage.getItem('user');
       
-      if (storedUser && storedToken) {
+      if (storedToken) {
         try {
-          const parsedUser = JSON.parse(storedUser);
-          setUser(parsedUser);
-          setToken(storedToken);
+          // 1. Instantly set the cached user so the UI doesn't flash
+          if (storedUser) {
+            setUser(JSON.parse(storedUser));
+          }
+          
+          // 2. Fetch the FRESH user data from the backend
+          const res = await authAPI.getMe();
+          if (res.data) {
+            setUser(res.data);
+            localStorage.setItem('user', JSON.stringify(res.data));
+          }
         } catch (e) {
-          console.error('Failed to parse user:', e);
-          localStorage.removeItem('user');
-          localStorage.removeItem('token');
+          console.error('Failed to load fresh user data:', e);
+          // If token is invalid, log them out
+          if (e.response?.status === 401) {
+             localStorage.removeItem('user');
+             localStorage.removeItem('token');
+             setUser(null);
+             setToken(null);
+          }
         }
       }
       setLoading(false);
@@ -74,9 +87,11 @@ export const AuthProvider = ({ children }) => {
   };
 
   const updateUser = (updatedUser) => {
-    const newUser = { ...user, ...updatedUser };
-    setUser(newUser);
-    localStorage.setItem('user', JSON.stringify(newUser));
+    setUser(prev => {
+      const newUser = { ...prev, ...updatedUser };
+      localStorage.setItem('user', JSON.stringify(newUser));
+      return newUser;
+    });
   };
 
   const value = {

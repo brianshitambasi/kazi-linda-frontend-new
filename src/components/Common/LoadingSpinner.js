@@ -20,7 +20,7 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: '100vh',
-    background: 'linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%)'
+    background: 'linear-gradient(135deg, #e6f4fa 0%, #C8E6C9 100%)'
   },
   logoContainer: {
     position: 'relative',
@@ -29,7 +29,7 @@ const styles = {
   logo: {
     width: '80px',
     height: '80px',
-    background: 'linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #4CAF50 100%)',
+    background: 'linear-gradient(135deg, #00376b 0%, #0095f6 50%, #4cb5f9 100%)',
     borderRadius: '20px',
     display: 'flex',
     alignItems: 'center',
@@ -62,13 +62,13 @@ const styles = {
     width: '120px',
     height: '120px',
     borderRadius: '50%',
-    border: '2px solid #4CAF50',
+    border: '2px solid #4cb5f9',
     animation: 'pulseRing 1.5s ease-out infinite',
     opacity: 0
   },
   message: {
     marginTop: '32px',
-    color: '#2E7D32',
+    color: '#0095f6',
     fontSize: '16px',
     fontWeight: 500,
     fontFamily: "'Poppins', 'Segoe UI', sans-serif"

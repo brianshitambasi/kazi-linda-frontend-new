@@ -9,6 +9,7 @@ import {
 } from 'react-icons/fa';
 import { messageAPI } from '../../services/api';
 import ClickableAvatar from '../Common/ClickableAvatar';
+import NotificationBell from '../Common/NotificationBell';
 
 const FacebookLayout = ({ children }) => {
   const { user, logout, token } = useAuth();
@@ -96,9 +97,10 @@ const FacebookLayout = ({ children }) => {
                 <FaFacebookMessenger size={24} />
                 {unreadCount > 0 && <Badge bg="danger" className="notification-badge">{unreadCount}</Badge>}
               </Link>
-              <Link to="/notifications" className={`nav-icon ${location.pathname === '/notifications' ? 'active' : ''}`}>
-                <FaBell size={24} />
-              </Link>
+              
+              {/* Replaced the hardcoded link with the actual NotificationBell */}
+              <NotificationBell />
+              
               <Dropdown align="end">
                 <Dropdown.Toggle variant="link" className="profile-toggle">
                   {user.profilePicture ? (
@@ -192,150 +194,35 @@ const FacebookLayout = ({ children }) => {
       </Container>
 
       <style>{`
-        .facebook-layout {
-          background: #f0f2f5;
-          min-height: 100vh;
-        }
-        .top-nav {
-          background: white;
-          border-bottom: 1px solid #dddfe2;
-          position: sticky;
-          top: 0;
-          z-index: 100;
-          padding: 8px 0;
-        }
-        .nav-content {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          max-width: 1200px;
-          margin: 0 auto;
-          padding: 0 16px;
-        }
-        .logo-text {
-          font-size: 24px;
-          font-weight: bold;
-          color: #DAA520;
-          font-family: Georgia, serif;
-        }
-        .search-bar input {
-          background: #f0f2f5;
-          border: none;
-          border-radius: 50px;
-          padding: 8px 16px;
-          width: 300px;
-          font-size: 14px;
-        }
-        .nav-right {
-          display: flex;
-          gap: 16px;
-          align-items: center;
-        }
-        .nav-icon {
-          color: #65676b;
-          padding: 8px;
-          border-radius: 50%;
-          transition: all 0.2s;
-          position: relative;
-        }
-        .nav-icon:hover {
-          background: #f0f2f5;
-        }
-        .nav-icon.active {
-          color: #DAA520;
-        }
-        .notification-badge {
-          position: absolute;
-          top: -5px;
-          right: -5px;
-          font-size: 10px;
-          padding: 2px 6px;
-        }
-        .profile-toggle {
-          padding: 0;
-          border: none;
-          background: transparent;
-        }
-        .profile-toggle::after {
-          display: none;
-        }
-        .main-container {
-          max-width: 1200px;
-          margin: 20px auto;
-          padding: 0 16px;
-        }
-        .main-row {
-          gap: 20px;
-        }
-        .left-sidebar, .right-sidebar {
-          position: sticky;
-          top: 70px;
-          height: fit-content;
-        }
-        .sidebar-card {
-          background: white;
-          border-radius: 8px;
-          padding: 16px;
-          box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-        .user-info {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding-bottom: 16px;
-          border-bottom: 1px solid #dddfe2;
-          margin-bottom: 16px;
-        }
-        .user-details {
-          display: flex;
-          flex-direction: column;
-        }
-        .sidebar-card .nav-link {
-          color: #050505;
-          padding: 8px 12px;
-          border-radius: 8px;
-          margin: 2px 0;
-        }
-        .sidebar-card .nav-link:hover {
-          background: #f0f2f5;
-        }
-        .sidebar-card .nav-link.active {
-          background: #e7f3ff;
-          color: #DAA520;
-          font-weight: 500;
-        }
-        .main-content {
-          padding: 0;
-        }
-        .online-friend {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 8px 0;
-        }
-        .friend-avatar {
-          position: relative;
-        }
-        .online-dot {
-          position: absolute;
-          bottom: 0;
-          right: 0;
-          width: 10px;
-          height: 10px;
-          background: #31a24c;
-          border-radius: 50%;
-          border: 2px solid white;
-        }
-        .friend-name {
-          font-size: 14px;
-        }
+        .facebook-layout { background: #f0f2f5; min-height: 100vh; }
+        .top-nav { background: white; border-bottom: 1px solid #dddfe2; position: sticky; top: 0; z-index: 100; padding: 8px 0; }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+        .logo-text { font-size: 24px; font-weight: bold; color: #DAA520; font-family: Georgia, serif; }
+        .search-bar input { background: #f0f2f5; border: none; border-radius: 50px; padding: 8px 16px; width: 300px; font-size: 14px; }
+        .nav-right { display: flex; gap: 16px; align-items: center; }
+        .nav-icon { color: #65676b; padding: 8px; border-radius: 50%; transition: all 0.2s; position: relative; }
+        .nav-icon:hover { background: #f0f2f5; }
+        .nav-icon.active { color: #DAA520; }
+        .notification-badge { position: absolute; top: -5px; right: -5px; font-size: 10px; padding: 2px 6px; }
+        .profile-toggle { padding: 0; border: none; background: transparent; }
+        .profile-toggle::after { display: none; }
+        .main-container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+        .main-row { gap: 20px; }
+        .left-sidebar, .right-sidebar { position: sticky; top: 70px; height: fit-content; }
+        .sidebar-card { background: white; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .user-info { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #dddfe2; margin-bottom: 16px; }
+        .user-details { display: flex; flex-direction: column; }
+        .sidebar-card .nav-link { color: #050505; padding: 8px 12px; border-radius: 8px; margin: 2px 0; }
+        .sidebar-card .nav-link:hover { background: #f0f2f5; }
+        .sidebar-card .nav-link.active { background: #e7f3ff; color: #DAA520; font-weight: 500; }
+        .main-content { padding: 0; }
+        .online-friend { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+        .friend-avatar { position: relative; }
+        .online-dot { position: absolute; bottom: 0; right: 0; width: 10px; height: 10px; background: #31a24c; border-radius: 50%; border: 2px solid white; }
+        .friend-name { font-size: 14px; }
         @media (max-width: 768px) {
-          .left-sidebar, .right-sidebar {
-            display: none;
-          }
-          .search-bar input {
-            width: 150px;
-          }
+          .left-sidebar, .right-sidebar { display: none; }
+          .search-bar input { width: 150px; }
         }
       `}</style>
     </div>

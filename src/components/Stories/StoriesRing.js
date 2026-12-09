@@ -130,8 +130,7 @@ const StoriesRing = () => {
           </div>
           
           {(Array.isArray(stories) ? stories : []).map((group, idx) => {
-            const isOwnStory = group.user?._id === user?._id;
-            if (isOwnStory) return null;
+            
             return (
               <div key={group.user._id} className="story-item" onClick={() => openStory(idx)}>
                 <div className="story-ring">
@@ -195,10 +194,10 @@ const StoriesRing = () => {
         .story-create-avatar { position: relative; width: 66px; height: 66px; border-radius: 50%; background: white; border: 1px solid #e4e6eb; }
         .story-create-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
         .story-create-placeholder { width: 100%; height: 100%; border-radius: 50%; background: #e4e6eb; }
-        .story-create-plus { position: absolute; bottom: -4px; right: -4px; background: #f39c12; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; }
+        .story-create-plus { position: absolute; bottom: -4px; right: -4px; background: #0095f6; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; }
         .story-create-text { font-size: 12px; color: #65676b; margin-top: 6px; }
         .story-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; min-width: 72px; }
-        .story-ring { width: 66px; height: 66px; border-radius: 50%; background: linear-gradient(45deg, #f39c12, #e67e22, #f1c40f); padding: 2px; }
+        .story-ring { width: 66px; height: 66px; border-radius: 50%; background: linear-gradient(45deg, #0095f6, #0077b5, #f1c40f); padding: 2px; }
         .story-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid white; }
         .story-avatar-placeholder { width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
         .story-name { font-size: 12px; color: #65676b; margin-top: 6px; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

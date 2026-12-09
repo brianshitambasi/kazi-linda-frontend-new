@@ -10,7 +10,7 @@ import ClickableAvatar from '../../components/Common/ClickableAvatar';
 import { Link } from 'react-router-dom';
 import moment from 'moment';
 
-const KL_BRAND = '#f39c12';
+const KL_BRAND = '#0095f6';
 
 const AdminActivityLog = () => {
   const { user, token } = useAuth();

@@ -11,7 +11,7 @@ import {
 import ClickableAvatar from '../components/Common/ClickableAvatar';
 import toast from 'react-hot-toast';
 
-const KL_BRAND = '#f39c12';
+const KL_BRAND = '#0095f6';
 
 const Applications = () => {
   const { user } = useAuth();

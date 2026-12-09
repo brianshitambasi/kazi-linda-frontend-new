@@ -123,7 +123,7 @@ const EmployerDashboard = () => {
             </Form.Group>
           </Col>
         </Row>
-        <div className="d-flex justify-content-end gap-2 mt-3"><Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button><Button type="submit" style={{ background: '#f39c12', border: 'none' }}>{editingJob ? 'Update' : 'Post'}</Button></div></Form>
+        <div className="d-flex justify-content-end gap-2 mt-3"><Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button><Button type="submit" style={{ background: '#0095f6', border: 'none' }}>{editingJob ? 'Update' : 'Post'}</Button></div></Form>
       </Modal.Body></Modal>
     </DashboardLayout>
   );

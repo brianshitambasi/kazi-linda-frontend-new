@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import moment from 'moment';
 
-const KL_BRAND = '#f39c12';
+const KL_BRAND = '#0095f6';
 
 const AdminJobs = () => {
   const { user, token } = useAuth();

@@ -79,3 +79,9 @@ export const notificationAPI = {
 };
 
 export default API;
+
+// Append these to the end of api.js
+export const followAPI = {
+  accept: (connectionId) => API.post(`/social/follow/${connectionId}/accept`),
+  reject: (connectionId) => API.post(`/social/follow/${connectionId}/reject`),
+};

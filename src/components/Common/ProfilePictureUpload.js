@@ -74,7 +74,7 @@ const ProfilePictureUpload = ({ onUpdate, currentImage, size = 40 }) => {
           position: 'absolute',
           bottom: '-8px',
           right: '-8px',
-          background: '#f39c12',
+          background: '#0095f6',
           borderRadius: '50%',
           width: size / 2,
           height: size / 2,

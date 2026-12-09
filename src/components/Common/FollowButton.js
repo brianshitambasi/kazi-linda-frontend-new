@@ -3,7 +3,7 @@ import { Spinner } from 'react-bootstrap';
 import { FaUserPlus, FaUserCheck } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 
-const KL_BRAND = '#f39c12';
+const KL_BRAND = '#0095f6';
 
 const FollowButton = ({ userId, isFollowingProp, onFollowChange, token, size = 'sm' }) => {
   const [loading, setLoading] = useState(false);

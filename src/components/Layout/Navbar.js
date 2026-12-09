@@ -11,7 +11,7 @@ import {
   FaSearch, FaEllipsisH, FaUsers, FaShieldAlt, FaChevronDown
 } from 'react-icons/fa';
 
-const KL_BRAND = '#f39c12';
+const KL_BRAND = '#0095f6';
 
 const NAV_TABS = [
   { path: '/', icon: FaHome, label: 'Home' },
@@ -254,15 +254,15 @@ const s = {
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
   },
   navLeft: { display: 'flex', alignItems: 'center', gap: 8, flex: 1 },
-  logoBox: { width: 40, height: 40, borderRadius: '50%', background: '#f39c12', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', flexShrink: 0 },
+  logoBox: { width: 40, height: 40, borderRadius: '50%', background: '#0095f6', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', flexShrink: 0 },
   logoText: { color: '#fff', fontWeight: 900, fontSize: 17, fontStyle: 'italic' },
   searchBox: { position: 'relative', display: 'flex', alignItems: 'center' },
   searchIcon: { position: 'absolute', left: 12, color: '#65676b', fontSize: 13, pointerEvents: 'none' },
   searchInput: { background: '#f0f2f5', border: 'none', borderRadius: 20, padding: '8px 16px 8px 34px', fontSize: 15, outline: 'none', width: 220, color: '#050505' },
   navCenter: { display: 'flex', gap: 2, flex: 1, justifyContent: 'center' },
   navTab: { position: 'relative', width: 80, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10, textDecoration: 'none', transition: 'background .15s' },
-  navTabActive: { background: '#fef9e7' },
-  navTabLine: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 3, background: '#f39c12', borderRadius: '2px 2px 0 0' },
+  navTabActive: { background: '#e6f4fa' },
+  navTabLine: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 3, background: '#0095f6', borderRadius: '2px 2px 0 0' },
   navRight: { display: 'flex', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'flex-end' },
   iconBtn: { position: 'relative', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 },
   iconBtnLink: { position: 'relative', textDecoration: 'none', display: 'flex' },
@@ -270,9 +270,9 @@ const s = {
   badge: { position: 'absolute', top: 0, right: 0, background: '#e41e3f', color: '#fff', borderRadius: 10, fontSize: 11, fontWeight: 700, padding: '1px 5px', minWidth: 18, textAlign: 'center' },
   profileBtn: { display: 'flex', alignItems: 'center', gap: 6, background: '#f0f2f5', border: 'none', borderRadius: 24, padding: '4px 10px 4px 4px', cursor: 'pointer' },
   profileName: { fontSize: 15, fontWeight: 600, color: '#050505' },
-  avatarInitials: { width: 36, height: 36, borderRadius: '50%', background: '#f39c12', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 14, flexShrink: 0 },
-  loginBtn: { display: 'inline-flex', alignItems: 'center', background: '#fef9e7', color: '#f39c12', border: '1px solid #f39c12', borderRadius: 6, padding: '6px 14px', fontWeight: 700, fontSize: 14, textDecoration: 'none' },
-  registerBtn: { display: 'inline-flex', alignItems: 'center', background: '#f39c12', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 14px', fontWeight: 700, fontSize: 14, textDecoration: 'none' },
+  avatarInitials: { width: 36, height: 36, borderRadius: '50%', background: '#0095f6', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 14, flexShrink: 0 },
+  loginBtn: { display: 'inline-flex', alignItems: 'center', background: '#e6f4fa', color: '#0095f6', border: '1px solid #0095f6', borderRadius: 6, padding: '6px 14px', fontWeight: 700, fontSize: 14, textDecoration: 'none' },
+  registerBtn: { display: 'inline-flex', alignItems: 'center', background: '#0095f6', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 14px', fontWeight: 700, fontSize: 14, textDecoration: 'none' },
   dropdown: { position: 'absolute', top: 'calc(100% + 8px)', right: 0, background: '#fff', borderRadius: 12, boxShadow: '0 4px 20px rgba(0,0,0,.15)', minWidth: 180, zIndex: 400, overflow: 'hidden', padding: '8px 0' },
   dropdownHeader: { fontSize: 17, fontWeight: 700, color: '#050505', padding: '8px 16px 4px' },
   dropdownEmpty: { fontSize: 14, color: '#65676b', padding: '8px 16px 12px', textAlign: 'center' },
@@ -282,7 +282,7 @@ const s = {
   dropdownIcon: { width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   mobileDrawer: { position: 'fixed', top: 56, left: 0, right: 0, bottom: 0, background: '#fff', zIndex: 250, overflowY: 'auto', display: 'flex', flexDirection: 'column', padding: '8px 0', boxShadow: '0 4px 12px rgba(0,0,0,.15)' },
   mobileLink: { display: 'flex', alignItems: 'center', padding: '12px 20px', fontSize: 16, fontWeight: 500, color: '#050505', textDecoration: 'none', borderRadius: 0 },
-  mobileLinkActive: { background: '#fef9e7', color: '#f39c12', fontWeight: 700 },
+  mobileLinkActive: { background: '#e6f4fa', color: '#0095f6', fontWeight: 700 },
 };
 
 export default Navbar;
