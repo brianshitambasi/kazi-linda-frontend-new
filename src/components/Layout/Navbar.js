@@ -13,12 +13,20 @@ import {
 
 const KL_BRAND = '#0095f6';
 
-const NAV_TABS = [
+// 1. Tabs for Guests (Not logged in)
+const GUEST_TABS = [
   { path: '/', icon: FaHome, label: 'Home' },
   { path: '/jobs', icon: FaBriefcase, label: 'Jobs' },
-  { path: '/verify', icon: FaShieldAlt, label: 'Verify' },
+  { path: '/verify', icon: FaShieldAlt, label: 'Verify Employer' },
   { path: '/blacklist', icon: FaUsers, label: 'Blacklist' },
   { path: '/about', icon: FaInfoCircle, label: 'About' },
+];
+
+// 2. Tabs for Authenticated Users (Logged in)
+const AUTH_TABS = [
+  { path: '/news', icon: FaNewspaper, label: 'Feed' },
+  { path: '/jobs', icon: FaBriefcase, label: 'Jobs' },
+  { path: '/friends', icon: FaUsers, label: 'Friends' },
 ];
 
 const Navbar = () => {
@@ -73,7 +81,8 @@ const Navbar = () => {
   const userName = user?.name?.split(' ')[0] || 'User';
   const userInitials = user?.name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || 'KL';
 
-  const allTabs = user ? [...NAV_TABS, { path: '/news', icon: FaNewspaper, label: 'Feed' }] : NAV_TABS;
+  // 🔥 THIS IS THE MAGIC: Choose which tabs to show based on login status
+  const displayTabs = user ? AUTH_TABS : GUEST_TABS;
 
   return (
     <>
@@ -89,7 +98,7 @@ const Navbar = () => {
         </div>
 
         <div style={s.navCenter}>
-          {allTabs.map(tab => (
+          {displayTabs.map(tab => (
             <Link key={tab.path} to={tab.path} style={{ ...s.navTab, ...(isActive(tab.path) ? s.navTabActive : {}) }} title={tab.label}>
               <tab.icon size={22} style={{ color: isActive(tab.path) ? KL_BRAND : '#65676b' }} />
               {isActive(tab.path) && <span style={s.navTabLine} />}
@@ -139,6 +148,12 @@ const Navbar = () => {
                     </div>
                   </div>
                   <div style={s.dropdownDivider} />
+                  <Link to={`/profile/${user._id}`} style={s.dropdownItem} onClick={() => setProfileOpen(false)}>
+                    <span style={{ ...s.dropdownIcon, background: '#0095f622' }}>
+                      <FaUser size={14} color="#0095f6" />
+                    </span>
+                    My Profile
+                  </Link>
                   <Link to={getDashboardPath()} style={s.dropdownItem} onClick={() => setProfileOpen(false)}>
                     <span style={{ ...s.dropdownIcon, background: KL_BRAND + '22' }}>
                       <FaTachometerAlt size={14} color={KL_BRAND} />
@@ -150,17 +165,6 @@ const Navbar = () => {
                       <FaUser size={14} color="#1877f2" />
                     </span>
                     Edit Profile
-                  </Link>
-                  <Link to="/messages" style={s.dropdownItem} onClick={() => setProfileOpen(false)}>
-                    <span style={{ ...s.dropdownIcon, background: '#31a24c22' }}>
-                      <FaEnvelope size={14} color="#31a24c" />
-                    </span>
-                    Messages
-                    {unreadCount > 0 && (
-                      <span style={{ marginLeft: 'auto', background: '#e41e3f', color: '#fff', borderRadius: 10, fontSize: 11, fontWeight: 700, padding: '1px 6px' }}>
-                        {unreadCount}
-                      </span>
-                    )}
                   </Link>
                   <div style={s.dropdownDivider} />
                   <button style={{ ...s.dropdownItem, border: 'none', background: 'transparent', width: '100%', cursor: 'pointer', color: '#e41e3f' }} onClick={handleLogout}>
@@ -193,7 +197,7 @@ const Navbar = () => {
 
       {mobileOpen && (
         <div style={s.mobileDrawer}>
-          {allTabs.map(tab => (
+          {displayTabs.map(tab => (
             <Link key={tab.path} to={tab.path} style={{ ...s.mobileLink, ...(isActive(tab.path) ? s.mobileLinkActive : {}) }} onClick={() => setMobileOpen(false)}>
               <tab.icon size={20} color={isActive(tab.path) ? KL_BRAND : '#65676b'} style={{ marginRight: 12 }} />
               {tab.label}
@@ -202,6 +206,9 @@ const Navbar = () => {
           <div style={{ borderTop: '1px solid #dddfe2', margin: '8px 0' }} />
           {user ? (
             <>
+              <Link to={`/profile/${user._id}`} style={s.mobileLink} onClick={() => setMobileOpen(false)}>
+                <FaUser size={20} color="#0095f6" style={{ marginRight: 12 }} /> My Profile
+              </Link>
               <Link to={getDashboardPath()} style={s.mobileLink} onClick={() => setMobileOpen(false)}>
                 <FaTachometerAlt size={20} color={KL_BRAND} style={{ marginRight: 12 }} /> Dashboard
               </Link>
