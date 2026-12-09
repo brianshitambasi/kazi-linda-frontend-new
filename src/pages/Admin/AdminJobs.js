@@ -160,7 +160,7 @@ const AdminJobs = () => {
       <div style={styles.body}>
         <aside style={styles.leftSidebar}>
           <Link to={`/profile/${user?._id}`} style={styles.sidebarProfileLink}>
-            <ClickableAvatar userId={user?._id} src={user?.profilePicture} size={36} />
+            <ClickableAvatar userId={user?._id} src={user?.profilePicture} size={36} asLink={false} />
             <span style={styles.sidebarLinkText}>{user?.name || 'Admin'}</span>
             <Badge bg="warning" style={styles.adminBadge}>Admin</Badge>
           </Link>

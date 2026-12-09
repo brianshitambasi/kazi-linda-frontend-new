@@ -170,7 +170,7 @@ const Jobs = () => {
 
       <div style={styles.body}>
         <aside style={styles.leftSidebar}>
-          <Link to={`/profile/${user?._id}`} style={styles.sidebarProfileLink}><ClickableAvatar userId={user?._id} src={user?.profilePicture} size={36} /><span>{user?.name}</span></Link>
+          <Link to={`/profile/${user?._id}`} style={styles.sidebarProfileLink}><ClickableAvatar userId={user?._id} src={user?.profilePicture} size={36} asLink={false} /><span>{user?.name}</span></Link>
           <div style={styles.sidebarDivider} />
           <div style={styles.sidebarSectionTitle}>Job Categories</div>
           {categories.filter(c => c !== 'All').map(cat => (
