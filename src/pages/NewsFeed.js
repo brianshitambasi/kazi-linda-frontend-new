@@ -18,18 +18,18 @@ import toast from 'react-hot-toast';
 import moment from 'moment';
 
 const colors = {
-  primary: '#2E7D32',
-  secondary: '#4CAF50',
+  primary: '#0095f6',
+  secondary: '#4cb5f9',
   accent: '#81C784',
   warning: '#FFC107',
   danger: '#F44336',
-  dark: '#1B5E20',
-  light: '#E8F5E9',
-  gradient: 'linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #4CAF50 100%)',
-  gradientLight: 'linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%)',
-  text: '#1B5E20',
+  dark: '#00376b',
+  light: '#e6f4fa',
+  gradient: 'linear-gradient(135deg, #00376b 0%, #0095f6 50%, #4cb5f9 100%)',
+  gradientLight: 'linear-gradient(135deg, #e6f4fa 0%, #C8E6C9 100%)',
+  text: '#00376b',
   textLight: '#fff',
-  border: '#A5D6A7'
+  border: '#dbdbdb'
 };
 
 const KL_BRAND = colors.primary;
@@ -307,6 +307,12 @@ const NewsFeed = () => {
   ];
 
   const leftLinks = [
+    { icon: FaNewspaper, label: 'News Feed', color: '#0095f6', link: '/news' },
+    { icon: FaUsers, label: 'Discover', color: '#0095f6', link: '/discover' },
+    { icon: FaBriefcase, label: 'Jobs', color: '#0095f6', link: '/jobs' },
+    { icon: FaEnvelope, label: 'Messages', color: '#0095f6', link: '/messages' },
+    { icon: FaShieldAlt, label: 'Verify Employer', color: '#0095f6', link: '/verify' },
+  ];
     { icon: FaHome, label: 'Home', color: colors.primary, link: '/' },
     { icon: FaNewspaper, label: 'News Feed', color: colors.warning, link: '/news' },
     { icon: FaUsers, label: 'Discover', color: colors.secondary, link: '/discover' },
@@ -590,7 +596,7 @@ const NewsFeed = () => {
 
       <Modal show={showShareModal} onHide={() => setShowShareModal(false)} centered>
         <Modal.Header closeButton style={styles.modalHeader}>
-          <Modal.Title style={{ fontSize: 20, fontWeight: 700 }}>Share post</Modal.Title>
+          <Modal.Title style={{ fontSize: 16, fontWeight: 600, textAlign: 'center', width: '100%' }}>Share</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
@@ -609,7 +615,7 @@ const NewsFeed = () => {
           )}
         </Modal.Body>
         <Modal.Footer style={{ border: 'none' }}>
-          <Button onClick={handleShare} style={{ background: KL_BRAND, border: 'none', borderRadius: 6, fontWeight: 700, width: '100%' }}>Share now</Button>
+          <Button onClick={handleShare} style={{ background: '#0095f6', border: 'none', borderRadius: 8, fontWeight: 700, width: '100%', padding: '10px' }}>Share</Button>
         </Modal.Footer>
       </Modal>
 
