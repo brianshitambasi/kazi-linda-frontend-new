@@ -74,16 +74,7 @@ const NotificationBell = () => {
     }
   };
 
-  const handleRejectFollow = async (e, connectionId) => {
-    e.stopPropagation();
-    try {
-      await followAPI.reject(connectionId);
-      toast.success('Request deleted');
-      fetchNotifications();
-    } catch (err) {
-      toast.error('Failed to delete request');
-    }
-  };
+  
 
   const getIcon = (type) => {
     switch(type) {
@@ -183,12 +174,7 @@ const NotificationBell = () => {
                           >
                             Follow Back
                           </button>
-                          <button
-                            onClick={(e) => handleRejectFollow(e, notif.data.connectionId)}
-                            style={styles.secondaryBtn}
-                          >
-                            Delete
-                          </button>
+                          
                         </div>
                       )}
                       
