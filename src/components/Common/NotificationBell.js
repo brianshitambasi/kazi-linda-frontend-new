@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { FaBell, FaCheckCircle, FaUserPlus, FaBriefcase, FaEnvelope } from 'react-icons/fa';
 import moment from 'moment';
 import toast from 'react-hot-toast';
-import { followAPI } from '../../services/api';
+import API from '../../services/api'; // Using the axios instance
 
 const NotificationBell = () => {
   const { token } = useAuth();
@@ -53,28 +53,43 @@ const NotificationBell = () => {
 
   const markAllAsRead = async () => {
     try {
-      await fetch('https://kazi-linda.onrender.com/api/notifications/read-all', {
-        method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
+      await API.put('/notifications/read-all');
       fetchNotifications();
     } catch (err) {
       console.error('Error marking all as read:', err);
     }
   };
 
-  const handleAcceptFollow = async (e, connectionId) => {
+  // FIX: Follow back using standard follow endpoint, then delete notification
+  const handleFollowBack = async (e, senderId, notificationId) => {
     e.stopPropagation();
     try {
-      await followAPI.accept(connectionId);
-      toast.success('Follow request accepted!');
-      fetchNotifications();
+      await API.post('/social/follow', { followingId: senderId });
+      toast.success('Followed back!');
     } catch (err) {
-      toast.error('Failed to accept request');
+      if (err.response?.data?.message === 'Already following') {
+         toast.success('You are already following them');
+      } else {
+         toast.error('Failed to follow back');
+         return; // Don't delete notification if it failed
+      }
     }
+    // Remove the notification after following
+    await API.delete(`/notifications/${notificationId}`);
+    fetchNotifications();
   };
 
-  
+  // FIX: Delete button for notifications
+  const handleDeleteNotification = async (e, notificationId) => {
+    e.stopPropagation();
+    try {
+      await API.delete(`/notifications/${notificationId}`);
+      toast.success('Notification removed');
+      fetchNotifications();
+    } catch (err) {
+      toast.error('Failed to delete notification');
+    }
+  };
 
   const getIcon = (type) => {
     switch(type) {
@@ -152,7 +167,7 @@ const NotificationBell = () => {
                     style={{ ...styles.notificationItem, background: notif.isRead ? '#fff' : '#f0f8ff' }}
                   >
                     <div style={styles.avatarContainer}>
-                      <div style={{ ...styles.avatarPlaceholder, background: notif.type === 'follow' ? '#0095f6' : '#0095f6' }}>
+                      <div style={{ ...styles.avatarPlaceholder, background: notif.type === 'follow' ? '#0095f6' : '#f39c12' }}>
                         {getIcon(notif.type)}
                       </div>
                     </div>
@@ -166,20 +181,22 @@ const NotificationBell = () => {
                         </div>
                       </div>
 
-                      {notif.type === 'follow' && notif.data?.connectionId && !notif.isRead && (
+                      {/* FIXED: Buttons now work perfectly */}
+                      {notif.type === 'follow' && notif.data?.senderId && (
                         <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
                           <button
-                            onClick={(e) => handleAcceptFollow(e, notif.data.connectionId)}
+                            onClick={(e) => handleFollowBack(e, notif.data.senderId, notif._id)}
                             style={styles.primaryBtn}
                           >
                             Follow Back
                           </button>
-                          
+                          <button
+                            onClick={(e) => handleDeleteNotification(e, notif._id)}
+                            style={styles.secondaryBtn}
+                          >
+                            Delete
+                          </button>
                         </div>
-                      )}
-                      
-                      {notif.type === 'follow' && notif.isRead && (
-                        <button style={styles.followingBtn}>Following</button>
                       )}
                     </div>
                   </div>
@@ -218,7 +235,6 @@ const styles = {
   
   primaryBtn: { background: '#0095f6', color: '#fff', border: 'none', padding: '6px 16px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer' },
   secondaryBtn: { background: '#efefef', color: '#000', border: 'none', padding: '6px 16px', borderRadius: 8, fontWeight: 600, fontSize: 14, cursor: 'pointer' },
-  followingBtn: { background: '#efefef', color: '#000', border: 'none', padding: '6px 16px', borderRadius: 8, fontWeight: 600, fontSize: 14, marginTop: 8 },
   
   empty: { textAlign: 'center', padding: 40, color: '#65676b' }
 };
