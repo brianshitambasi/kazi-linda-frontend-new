@@ -185,12 +185,12 @@ const Jobs = () => {
         <main style={styles.feedCol}>
           <div style={styles.headerCard}>
             <div style={styles.headerIcon}><FaBriefcase size={32} color={KL_BRAND} /></div>
-            <div><h1 style={styles.headerTitle}>Find Your Next Job</h1><p style={styles.headerDesc}>Browse verified job opportunities from trusted employers</p></div>
+            <div><h1 style={styles.headerTitle}>Find Your Next Job</h1><p style={styles.headerDesc}>Find legitimate jobs across Kenya from verified employers</p></div>
           </div>
 
           <div style={styles.filterBar}>
             <div style={styles.filterGroup}><FaSearch style={styles.filterIcon} /><input type="text" style={styles.filterInput} placeholder="Search by job title..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} /></div>
-            <select style={styles.filterSelect} value={countryFilter} onChange={e => setCountryFilter(e.target.value)}><option value="">All Countries</option>{countries.map(c => <option key={c} value={c}>{c}</option>)}</select>
+            <select style={styles.filterSelect} value={countryFilter} onChange={e => setCountryFilter(e.target.value)}><option value="">All Counties</option>{countries.map(c => <option key={c} value={c}>{c}</option>)}</select>
           </div>
 
           <div style={styles.categoryBar}>
@@ -256,8 +256,8 @@ const Jobs = () => {
             <p style={{ fontSize: 13 }}>Always verify employer credentials before accepting a job offer. Never pay upfront fees.</p>
           </div>
           <div style={styles.rightCard}>
-            <div style={styles.rightCardHeader}><FaUsers color={KL_BRAND} /><span>Top Countries</span></div>
-            {['Saudi Arabia', 'UAE', 'Qatar', 'Kuwait'].map(c => (
+            <div style={styles.rightCardHeader}><FaUsers color={KL_BRAND} /><span>Top Counties</span></div>
+            {['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru'].map(c => (
               <div key={c} style={styles.countryItem}>
                 {c}
                 <Badge style={{ background: colors.light, color: colors.text }}>{Math.floor(Math.random() * 100)} jobs</Badge>
