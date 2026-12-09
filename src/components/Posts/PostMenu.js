@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FaEllipsisH, FaLink, FaTrash, FaFlag } from 'react-icons/fa';
+import { FaEllipsisH, FaLink, FaTrash, FaFlag, FaShare } from 'react-icons/fa';
+import { Modal } from 'react-bootstrap';
+import ShareMenu from './ShareMenu';
 import { useAuth } from '../../context/AuthContext';
 import API from '../../services/api';
 import toast from 'react-hot-toast';
@@ -7,6 +9,7 @@ import toast from 'react-hot-toast';
 const PostMenu = ({ post, onDelete }) => {
   const { user } = useAuth();
   const [showMenu, setShowMenu] = useState(false);
+  const [showShareMenu, setShowShareMenu] = useState(false);
   const menuRef = useRef(null);
 
   // Close menu when clicking outside
@@ -60,6 +63,9 @@ const PostMenu = ({ post, onDelete }) => {
           <button style={styles.menuItem} onClick={handleCopyLink}>
             <FaLink size={14} /> Copy Link
           </button>
+          <button style={styles.menuItem} onClick={() => { setShowShareMenu(true); setShowMenu(false); }}>
+            <FaShare size={14} /> Share Post
+          </button>
           
           {!isOwner && (
             <button style={{ ...styles.menuItem, color: '#e41e3f' }} onClick={handleReport}>
@@ -74,6 +80,19 @@ const PostMenu = ({ post, onDelete }) => {
           )}
         </div>
       )}
+
+      <Modal show={showShareMenu} onHide={() => setShowShareMenu(false)} centered>
+        <Modal.Header closeButton style={{ borderBottom: 'none' }}>
+          <Modal.Title style={{ fontSize: 16, fontWeight: 600, width: '100%', textAlign: 'center' }}>Share Post</Modal.Title>
+        </Modal.Header>
+        <Modal.Body style={{ padding: 0 }}>
+          <ShareMenu 
+            postUrl={`${window.location.origin}/post/${post._id}`} 
+            postContent={post.content} 
+            onClose={() => setShowShareMenu(false)} 
+          />
+        </Modal.Body>
+      </Modal>
     </div>
   );
 };

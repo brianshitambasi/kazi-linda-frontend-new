@@ -6,6 +6,7 @@ import ClickableAvatar from '../components/Common/ClickableAvatar';
 import FollowButton from '../components/Common/FollowButton';
 import StoriesRing from '../components/Stories/StoriesRing';
 import PostMenu from '../components/Posts/PostMenu';
+import ShareMenu from '../components/Posts/ShareMenu';
 import {
   FaHeart, FaComment, FaShare, FaSmile, FaImage,
   FaEllipsisH, FaGlobe, FaPaperPlane, FaThumbsUp, FaLaughBeam,
@@ -60,6 +61,9 @@ const NewsFeed = () => {
   const [selectedPost, setSelectedPost] = useState(null);
   const [commentText, setCommentText] = useState('');
   const [showShareModal, setShowShareModal] = useState(false);
+  const [showShareMenu, setShowShareMenu] = useState(false);
+  const [shareUrl, setShareUrl] = useState('');
+  const [shareContent, setShareContent] = useState('');
   const [shareText, setShareText] = useState('');
   const [reactions, setReactions] = useState({});
   const [savedPosts, setSavedPosts] = useState([]); // NEW: For the Save button
@@ -495,7 +499,11 @@ const NewsFeed = () => {
                     </button>
 
                     {/* Share Button */}
-                    <button style={styles.iconBtn} onClick={() => { setSelectedPost(post); setShowShareModal(true); }}>
+                    <button style={styles.iconBtn} onClick={() => { 
+                      setShareUrl(`${window.location.origin}/post/${post._id}`); 
+                      setShareContent(post.content);
+                      setShowShareMenu(true); 
+                    }}>
                       <FaPaperPlane size={24} style={{ transform: 'rotate(-15deg)' }} />
                     </button>
                   </div>
@@ -632,6 +640,19 @@ const NewsFeed = () => {
           <Button variant="secondary" onClick={() => setShowMediaModal(false)}>Cancel</Button>
           <Button variant="warning" onClick={handleCreatePost} disabled={posting}>{posting ? <Spinner animation="border" size="sm" /> : 'Post'}</Button>
         </Modal.Footer>
+      </Modal>
+
+      <Modal show={showShareMenu} onHide={() => setShowShareMenu(false)} centered>
+        <Modal.Header closeButton style={{ borderBottom: 'none' }}>
+          <Modal.Title style={{ fontSize: 16, fontWeight: 600, width: '100%', textAlign: 'center' }}>Share Post</Modal.Title>
+        </Modal.Header>
+        <Modal.Body style={{ padding: 0 }}>
+          <ShareMenu 
+            postUrl={shareUrl} 
+            postContent={shareContent} 
+            onClose={() => setShowShareMenu(false)} 
+          />
+        </Modal.Body>
       </Modal>
     </div>
   );
