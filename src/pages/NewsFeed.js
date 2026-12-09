@@ -317,13 +317,6 @@ const NewsFeed = () => {
     { icon: FaEnvelope, label: 'Messages', color: '#0095f6', link: '/messages' },
     { icon: FaShieldAlt, label: 'Verify Employer', color: '#0095f6', link: '/verify' },
   ];
-    { icon: FaHome, label: 'Home', color: colors.primary, link: '/' },
-    { icon: FaNewspaper, label: 'News Feed', color: colors.warning, link: '/news' },
-    { icon: FaUsers, label: 'Discover', color: colors.secondary, link: '/discover' },
-    { icon: FaBriefcase, label: 'Jobs', color: colors.danger, link: '/jobs' },
-    { icon: FaShieldAlt, label: 'Verify', color: colors.accent, link: '/verify' },
-    { icon: FaEnvelope, label: 'Messages', color: colors.primary, link: '/messages' },
-  ];
 
   return (
     <div style={styles.page}>
