@@ -80,7 +80,7 @@ const JobDetail = () => {
         <aside style={styles.leftSidebar}>
           <Link to={`/profile/${user?._id}`} style={styles.sidebarProfileLink}><ClickableAvatar userId={user?._id} src={user?.profilePicture} size={36} /><span>{user?.name}</span></Link>
           <div style={styles.sidebarDivider} /><div style={styles.sidebarSectionTitle}>Similar Jobs</div>
-          <div style={styles.similarJob}>House Help - Saudi Arabia</div><div style={styles.similarJob}>Driver - Dubai</div><div style={styles.similarJob}>Nanny - Qatar</div>
+          <div style={styles.similarJob}>Shop Attendant - Nairobi</div><div style={styles.similarJob}>Driver - Mombasa</div><div style={styles.similarJob}>Nanny - Kisumu</div>
         </aside>
 
         <main style={styles.feedCol}>
@@ -89,7 +89,7 @@ const JobDetail = () => {
             <div style={styles.jobHeader}><h1 style={styles.jobTitle}>{job.title}</h1>{job.isVerified && <span style={{ ...styles.verifiedBadgeLarge, background: colors.secondary }}>âœ“ Verified Job</span>}</div>
             <div style={{ ...styles.jobDetailsGrid, background: colors.light }}>
               <div><FaMapMarkerAlt color={KL_BRAND} /> {job.country}, {job.city || 'N/A'}</div>
-              <div><FaMoneyBillWave color={KL_BRAND} /> {job.salary} {job.salaryCurrency}/month</div>
+              <div><FaMoneyBillWave color={KL_BRAND} /> {job.salary} {job.salaryCurrency || 'KES'}/month</div>
               <div><FaClock color={KL_BRAND} /> {job.contractDuration} months</div>
               {job.employerId && <div><FaBuilding color={KL_BRAND} /> {job.employerId.name}</div>}
             </div>
@@ -103,7 +103,7 @@ const JobDetail = () => {
 
         <aside style={styles.rightSidebar}>
           <div style={styles.employerCard}><h5 style={{ color: colors.text }}>About Employer</h5><p><FaBuilding color={colors.primary} /> {job.employerId?.name || 'Verified Employer'}</p><Badge style={{ background: colors.secondary }}>âœ“ Verified</Badge></div>
-          <div style={{ ...styles.tipCard, background: colors.light }}><h4>í²¡ Application Tip</h4><p>Complete your profile before applying to increase your chances.</p><Button as={Link} to="/profile/edit" size="sm" style={{ ...styles.tipBtn, background: colors.gradient }}>Edit Profile</Button></div>
+          <div style={{ ...styles.tipCard, background: colors.light }}><h4>ï¿½ï¿½ï¿½ Application Tip</h4><p>Complete your profile before applying to increase your chances.</p><Button as={Link} to="/profile/edit" size="sm" style={{ ...styles.tipBtn, background: colors.gradient }}>Edit Profile</Button></div>
         </aside>
       </div>
     </div>

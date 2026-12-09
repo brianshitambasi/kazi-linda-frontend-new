@@ -13,7 +13,7 @@ const EmployerDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingJob, setEditingJob] = useState(null);
-  const [formData, setFormData] = useState({ title: '', description: '', country: 'Saudi Arabia', city: '', salary: '', salaryCurrency: 'SAR', contractDuration: 24,
+  const [formData, setFormData] = useState({ title: '', description: '', country: 'Kenya', city: 'Nairobi', salary: '', salaryCurrency: 'KES', contractDuration: 12,
   accommodation: "provided",
   food: "provided", requirements: [], benefits: [] });
   const [reqInput, setReqInput] = useState('');
@@ -69,7 +69,7 @@ const EmployerDashboard = () => {
   const removeRequirement = (index) => setFormData({ ...formData, requirements: formData.requirements.filter((_, i) => i !== index) });
   const addBenefit = () => { if (benefitInput.trim()) setFormData({ ...formData, benefits: [...formData.benefits, benefitInput.trim()] }); setBenefitInput(''); };
   const removeBenefit = (index) => setFormData({ ...formData, benefits: formData.benefits.filter((_, i) => i !== index) });
-  const resetForm = () => setFormData({ title: '', description: '', country: 'Saudi Arabia', city: '', salary: '', salaryCurrency: 'SAR', contractDuration: 24,
+  const resetForm = () => setFormData({ title: '', description: '', country: 'Kenya', city: 'Nairobi', salary: '', salaryCurrency: 'KES', contractDuration: 12,
   accommodation: "provided",
   food: "provided", requirements: [], benefits: [] });
 
@@ -97,7 +97,7 @@ const EmployerDashboard = () => {
       )}
 
       <Modal show={showModal} onHide={() => setShowModal(false)} size="lg"><Modal.Header closeButton><Modal.Title>{editingJob ? 'Edit Job' : 'Post Job'}</Modal.Title></Modal.Header><Modal.Body>
-        <Form onSubmit={handleSubmit}><Row><Col md={6}><Form.Group><Form.Label>Title</Form.Label><Form.Control value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} required /></Form.Group></Col><Col md={6}><Form.Group><Form.Label>Country</Form.Label><Form.Control value={formData.country} onChange={e => setFormData({...formData, country: e.target.value})} required /></Form.Group></Col></Row>
+        <Form onSubmit={handleSubmit}><Row><Col md={6}><Form.Group><Form.Label>Title</Form.Label><Form.Control value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} required /></Form.Group></Col><Col md={6}><Form.Group><Form.Label>Country</Form.Label><Form.Control value={formData.country} readOnly style={{ backgroundColor: '#f0f2f5' }} /></Form.Group></Col></Row>
         <Form.Group><Form.Label>Description</Form.Label><Form.Control as="textarea" rows={3} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} required /></Form.Group>
         <Row><Col md={6}><Form.Group><Form.Label>Requirements</Form.Label><div className="d-flex"><Form.Control value={reqInput} onChange={e => setReqInput(e.target.value)} /><Button type="button" onClick={addRequirement}>Add</Button></div><div className="d-flex flex-wrap gap-2 mt-2">{formData.requirements.map((r, i) => (<Badge key={i} bg="secondary" onClick={() => removeRequirement(i)}>{r} ✕</Badge>))}</div></Form.Group></Col>
         <Col md={6}><Form.Group><Form.Label>Benefits</Form.Label><div className="d-flex"><Form.Control value={benefitInput} onChange={e => setBenefitInput(e.target.value)} /><Button type="button" onClick={addBenefit}>Add</Button></div><div className="d-flex flex-wrap gap-2 mt-2">{formData.benefits.map((b, i) => (<Badge key={i} bg="success" onClick={() => removeBenefit(i)}>{b} ✕</Badge>))}</div></Form.Group></Col></Row>

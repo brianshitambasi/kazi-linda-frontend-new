@@ -12,7 +12,7 @@ import { jobAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 const KL_BRAND = '#0095f6';
-const KL_DARK  = '#d68910';
+const KL_DARK  = '#0077b5';
 const KL_LIGHT = '#e6f4fa';
 const KL_BG    = '#f0f2f5';
 
@@ -65,13 +65,13 @@ const Home = () => {
   const features = [
     { icon: FaBriefcase,   title: 'Verified Jobs',         desc: 'Every listing vetted for your safety',      color: '#1877f2' },
     { icon: FaShieldAlt,   title: 'Employer Verification', desc: 'Instantly check if an employer is legit',   color: '#e41e3f' },
-    { icon: FaGlobeAfrica, title: 'Global Opportunities',  desc: 'Kenya, Gulf, Europe & more',                color: '#31a24c' },
+    { icon: FaGlobeAfrica, title: 'Local Opportunities',  desc: 'Find legitimate jobs across Kenya',         color: '#31a24c' },
     { icon: FaUsers,       title: 'Worker Community',      desc: 'Connect, share, and protect each other',    color: KL_BRAND  },
   ];
 
   const testimonials = [
-    { name: 'Mary Wanjiku', role: 'House Help Â· Riyadh',  text: 'KAZI LINDA helped me find a legitimate job abroad. I feel safe!', rating: 5, color: '#1877f2' },
-    { name: 'John Kamau',   role: 'Driver Â· Dubai',       text: 'The blacklist feature saved me from a scam employer. Amazing!',   rating: 5, color: '#31a24c' },
+    { name: 'Mary Wanjiku', role: 'House Help Â· Nairobi',  text: 'KAZI LINDA helped me find a legitimate local job. I feel safe!', rating: 5, color: '#1877f2' },
+    { name: 'John Kamau',   role: 'Driver Â· Mombasa',     text: 'The blacklist feature saved me from a scam employer. Amazing!',   rating: 5, color: '#31a24c' },
     { name: 'Sarah Otieno', role: 'Nanny Â· Nairobi',      text: 'Very easy to use and incredibly helpful for first-time workers.', rating: 4, color: '#7c3aed' },
   ];
 
@@ -86,7 +86,7 @@ const Home = () => {
   // Left sidebar links - conditionally show Verify Employer
   const leftLinks = [
     { icon: FaBriefcase,   label: 'Browse Jobs',     color: '#1877f2', to: '/jobs' },
-    { icon: FaGlobeAfrica, label: 'Abroad Jobs',     color: '#31a24c', to: '/jobs?type=abroad' },
+    { icon: FaGlobeAfrica, label: 'Local Jobs',      color: '#31a24c', to: '/jobs' },
     { icon: FaUserFriends, label: 'Community',       color: KL_BRAND,  to: '/social' },
     { icon: FaBookmark,    label: 'Saved Jobs',      color: '#7c3aed', to: '/saved-jobs' },
     { icon: FaClock,       label: 'Recent Activity', color: '#0891b2', to: '/activity' },
@@ -201,7 +201,7 @@ const Home = () => {
             <div style={s.heroInner}>
               <FaShieldAlt size={56} color={KL_BRAND} style={{ marginBottom: 12 }} />
               <h1 style={s.heroTitle}>KAZI LINDA</h1>
-              <p style={s.heroSub}>Safe Jobs for Kenyans at Home and Abroad</p>
+              <p style={s.heroSub}>Safe Jobs for Kenyans Nationwide</p>
               <p style={s.heroDesc}>
                 Find verified jobs, protect yourself from exploitation,
                 and stay safe wherever you work.
@@ -377,11 +377,11 @@ const Home = () => {
           <Card style={{ padding: 16, marginBottom: 16 }}>
             <div style={s.sidebarSectionTitle}>Trending Destinations</div>
             {[
-              { country: 'Saudi Arabia',        jobs: 142, flag: 'í·¸í·¦' },
-              { country: 'United Arab Emirates',jobs: 98,  flag: 'í·¦í·ª' },
-              { country: 'Qatar',               jobs: 76,  flag: 'í·¶í·¦' },
-              { country: 'Canada',              jobs: 54,  flag: 'í·¨í·¦' },
-              { country: 'Germany',             jobs: 41,  flag: 'í·©í·ª' },
+              { country: 'Saudi Arabia',        jobs: 142, flag: 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½' },
+              { country: 'United Arab Emirates',jobs: 98,  flag: 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½' },
+              { country: 'Qatar',               jobs: 76,  flag: 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½' },
+              { country: 'Canada',              jobs: 54,  flag: 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½' },
+              { country: 'Germany',             jobs: 41,  flag: 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½' },
             ].map(({ country, jobs, flag }) => (
               <div key={country} style={s.destinationRow}>
                 <span style={{ fontSize: 22 }}>{flag}</span>
