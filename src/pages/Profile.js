@@ -242,36 +242,7 @@ const Profile = () => {
   return (
     <div style={s.page}>
       {/* NAVBAR */}
-      <nav style={s.nav}>
-        <div style={s.navLeft}>
-          <Logo size={36} />
-          <div style={{ position: 'relative' }}>
-            <FaSearch style={s.searchIcon} size={13} />
-            <input style={s.searchInput} placeholder="Search KaziLinda…" />
-          </div>
-        </div>
-        <div style={s.navCenter}>
-          {[
-            { to: '/', icon: FaHome, label: 'Home' },
-            { to: `/profile/${user?._id}`, icon: FaUserCircle, label: 'Profile' },
-            { to: '/jobs', icon: FaBriefcase, label: 'Jobs' },
-            { to: '/news', icon: FaUsers, label: 'Feed' },
-          ].map(t => (
-            <Link key={t.to} to={t.to} style={{ ...s.navTab, ...(window.location.pathname === t.to ? s.navTabActive : {}) }} title={t.label}>
-              <t.icon size={22} style={{ color: window.location.pathname === t.to ? KL_BRAND : '#65676b' }} />
-            </Link>
-          ))}
-        </div>
-        <div style={s.navRight}>
-          <button style={s.iconBtn}><div style={s.iconInner}><FaEllipsisH size={17} /></div></button>
-          <button style={s.iconBtn}><div style={s.iconInner}><FaFacebookMessenger size={17} /></div></button>
-          <button style={s.iconBtn}>
-            <div style={s.iconInner}><FaBell size={17} /></div>
-            <span style={s.badge}>3</span>
-          </button>
-          <ClickableAvatar userId={user?._id} src={user?.profilePicture} name={user?.name} size={38} />
-        </div>
-      </nav>
+      
 
       {/* COVER + PROFILE HEADER */}
       <div style={s.coverWrap}>
@@ -520,7 +491,7 @@ const s = {
   iconBtn: { position: 'relative', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 },
   iconInner: { width: 40, height: 40, borderRadius: '50%', background: colors.light, display: 'flex', alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: 0, right: 0, background: colors.danger, color: '#fff', borderRadius: 10, fontSize: 11, fontWeight: 700, padding: '1px 5px', minWidth: 18, textAlign: 'center' },
-  coverWrap: { paddingTop: 56 },
+  coverWrap: { paddingTop: 0 },
   coverPhoto: { height: 350, position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end', padding: 16, background: colors.gradient },
   coverImage: { width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', top: 0, left: 0 },
   coverGradient: { width: '100%', height: '100%', background: colors.gradient },
