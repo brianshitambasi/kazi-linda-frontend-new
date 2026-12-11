@@ -2,11 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { applicationAPI } from '../services/api';
-import {Button, Spinner, Badge } from 'react-bootstrap';
+import { Button, Spinner, Badge } from 'react-bootstrap';
 import { 
   FaBriefcase, FaMapMarkerAlt, FaCheckCircle, FaHourglassHalf, 
-  FaTimesCircle, FaEye, FaHome, FaSearch, FaBell, FaFacebookMessenger, 
-  FaEllipsisH, FaUsers, FaShieldAlt, FaClock, FaMoneyBillWave
+  FaTimesCircle, FaEye, FaShieldAlt, FaClock, FaMoneyBillWave
 } from 'react-icons/fa';
 import ClickableAvatar from '../components/Common/ClickableAvatar';
 import toast from 'react-hot-toast';
@@ -17,7 +16,6 @@ const Applications = () => {
   const { user } = useAuth();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeNav, setActiveNav] = useState('applications');
 
   useEffect(() => {
     fetchApplications();
@@ -26,7 +24,9 @@ const Applications = () => {
   const fetchApplications = async () => {
     try {
       const res = await applicationAPI.getMy();
-      setApplications(res.data || []);
+      // Filter out applications where the job might have been deleted
+      const validApplications = (res.data || []).filter(app => app.jobId);
+      setApplications(validApplications);
     } catch (err) {
       console.error(err);
       toast.error('Failed to load applications');
@@ -48,13 +48,6 @@ const Applications = () => {
     }
   };
 
-  const navTabs = [
-    { id: 'home', icon: FaHome, label: 'Home', link: '/' },
-    { id: 'jobs', icon: FaBriefcase, label: 'Jobs', link: '/jobs' },
-    { id: 'applications', icon: FaUsers, label: 'Applications', link: '/applications' },
-    { id: 'verify', icon: FaShieldAlt, label: 'Verify', link: '/verify' },
-  ];
-
   const stats = {
     total: applications.length,
     pending: applications.filter(a => a.status === 'pending').length,
@@ -67,28 +60,8 @@ const Applications = () => {
 
   return (
     <div style={styles.page}>
-      <nav style={styles.nav}>
-        <div style={styles.navLeft}>
-          <Link to="/" style={styles.logoBox}><span style={styles.logoText}>KL</span></Link>
-          <div style={styles.searchBox}><FaSearch style={styles.searchIcon} /><input style={styles.searchInput} placeholder="Search applications..." /></div>
-        </div>
-        <div style={styles.navCenter}>
-          {navTabs.map(tab => (
-            <Link key={tab.id} to={tab.link} style={{ ...styles.navTab, ...(activeNav === tab.id ? styles.navTabActive : {}) }} onClick={() => setActiveNav(tab.id)}>
-              <tab.icon size={24} style={{ color: activeNav === tab.id ? KL_BRAND : '#65676b' }} />
-              {activeNav === tab.id && <div style={styles.navTabLine} />}
-            </Link>
-          ))}
-        </div>
-        <div style={styles.navRight}>
-          <button style={styles.navIconBtn}><div style={styles.navIconInner}><FaEllipsisH size={18} /></div></button>
-          <button style={styles.navIconBtn}><div style={styles.navIconInner}><FaFacebookMessenger size={18} /></div></button>
-          <button style={styles.navIconBtn}><div style={styles.navIconInner}><FaBell size={18} /></div><span style={styles.badge}>3</span></button>
-          <ClickableAvatar userId={user?._id} src={user?.profilePicture} size={40} />
-        </div>
-      </nav>
-
       <div style={styles.body}>
+        {/* LEFT SIDEBAR */}
         <aside style={styles.leftSidebar}>
           <Link to={`/profile/${user?._id}`} style={styles.sidebarProfileLink}>
             <ClickableAvatar userId={user?._id} src={user?.profilePicture} size={36} />
@@ -106,6 +79,7 @@ const Applications = () => {
           <div style={styles.sidebarFooter}>Track your job applications<br />© {new Date().getFullYear()} KaziLinda</div>
         </aside>
 
+        {/* MAIN FEED */}
         <main style={styles.feedCol}>
           <div style={styles.headerCard}>
             <div style={styles.headerIcon}><FaBriefcase size={32} color={KL_BRAND} /></div>
@@ -138,12 +112,14 @@ const Applications = () => {
                   </div>
                   <h3 style={styles.jobTitle}>{app.jobId?.title}</h3>
                   <div style={styles.jobDetail}><FaMapMarkerAlt color={KL_BRAND} /> {app.jobId?.country}, {app.jobId?.city || 'N/A'}</div>
-                  <div style={styles.jobDetail}><FaMoneyBillWave color={KL_BRAND} /> Salary: {app.jobId?.salary} {app.jobId?.salaryCurrency}</div>
+                  <div style={styles.jobDetail}><FaMoneyBillWave color={KL_BRAND} /> Salary: {app.jobId?.salary} {app.jobId?.salaryCurrency || 'KES'}</div>
+                  
                   {app.feedback && (
                     <div style={styles.feedbackBox}>
                       <strong>Feedback:</strong> {app.feedback}
                     </div>
                   )}
+                  
                   <Button as={Link} to={`/jobs/${app.jobId?._id}`} style={styles.viewBtn}>View Job</Button>
                 </div>
               ))}
@@ -151,6 +127,7 @@ const Applications = () => {
           )}
         </main>
 
+        {/* RIGHT SIDEBAR */}
         <aside style={styles.rightSidebar}>
           <div style={styles.rightCard}>
             <div style={styles.rightCardHeader}><FaShieldAlt color={KL_BRAND} /><span>Application Tips</span></div>
@@ -163,7 +140,7 @@ const Applications = () => {
           </div>
           <div style={styles.rightCard}>
             <div style={styles.rightCardHeader}><FaClock color={KL_BRAND} /><span>Status Guide</span></div>
-            <div style={styles.statusGuide}><Badge bg="warning">Pending</Badge> <span>Waiting for review</span></div>
+            <div style={styles.statusGuide}><Badge bg="warning" className="text-dark">Pending</Badge> <span>Waiting for review</span></div>
             <div style={styles.statusGuide}><Badge bg="info">Reviewing</Badge> <span>Employer is reviewing</span></div>
             <div style={styles.statusGuide}><Badge bg="success">Accepted</Badge> <span>Congratulations!</span></div>
             <div style={styles.statusGuide}><Badge bg="danger">Rejected</Badge> <span>Keep trying!</span></div>
@@ -175,46 +152,48 @@ const Applications = () => {
 };
 
 const styles = {
-  page: { background: '#f0f2f5', minHeight: '100vh' },
+  page: { background: '#fafafa', minHeight: '100vh' },
   loadingWrap: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh' },
   loadingLogo: { width: 60, height: 60, borderRadius: '50%', background: KL_BRAND, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 900, fontSize: 24 },
-  nav: { position: 'fixed', top: 0, left: 0, right: 0, height: 56, background: '#fff', borderBottom: '1px solid #dddfe2', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px', zIndex: 200 },
-  navLeft: { display: 'flex', alignItems: 'center', gap: 8 }, navCenter: { display: 'flex', gap: 4 }, navRight: { display: 'flex', alignItems: 'center', gap: 8 },
-  logoBox: { width: 40, height: 40, borderRadius: '50%', background: KL_BRAND, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' },
-  logoText: { color: '#fff', fontWeight: 900, fontSize: 18 }, searchBox: { position: 'relative' }, searchIcon: { position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#65676b' },
-  searchInput: { background: '#f0f2f5', border: 'none', borderRadius: 20, padding: '8px 16px 8px 36px', fontSize: 15, outline: 'none', width: 240 },
-  navTab: { width: 100, height: 48, background: 'transparent', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', textDecoration: 'none' },
-  navIconBtn: { position: 'relative', background: 'transparent', border: 'none', cursor: 'pointer' },
-  navIconInner: { width: 40, height: 40, borderRadius: '50%', background: '#e4e6eb', display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', top: 0, right: 0, background: '#e41e3f', color: '#fff', borderRadius: 10, fontSize: 11, padding: '1px 5px' },
-  body: { display: 'flex', paddingTop: 56, maxWidth: 1400, margin: '0 auto' },
-  leftSidebar: { width: 260, flexShrink: 0, padding: '12px 8px', position: 'sticky', top: 56, height: 'calc(100vh - 56px)', overflowY: 'auto' },
-  sidebarProfileLink: { display: 'flex', alignItems: 'center', gap: 12, padding: '8px 8px', borderRadius: 8, textDecoration: 'none', color: '#050505' },
-  sidebarDivider: { borderTop: '1px solid #dddfe2', margin: '12px 0' }, sidebarSectionTitle: { fontSize: 15, fontWeight: 700, color: '#65676b', padding: '8px 8px' },
+  
+  // BODY LAYOUT (No paddingTop needed since global navbar handles it)
+  body: { display: 'flex', maxWidth: 1400, margin: '0 auto', padding: '24px 16px', gap: '24px' },
+  
+  leftSidebar: { width: 260, flexShrink: 0, position: 'sticky', top: 80, height: 'fit-content' },
+  sidebarProfileLink: { display: 'flex', alignItems: 'center', gap: 12, padding: '8px 8px', borderRadius: 8, textDecoration: 'none', color: '#050505', fontWeight: 500 },
+  sidebarDivider: { borderTop: '1px solid #dbdbdb', margin: '16px 0' }, 
+  sidebarSectionTitle: { fontSize: 15, fontWeight: 700, color: '#65676b', padding: '8px 8px' },
   statsSummary: { display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 12, padding: '8px', textAlign: 'center' },
   statValue: { fontSize: 24, fontWeight: 700, color: KL_BRAND, display: 'block' },
-  sidebarFooter: { fontSize: 11, color: '#65676b', padding: 8, textAlign: 'center' },
-  feedCol: { flex: 1, maxWidth: 680, margin: '0 16px', padding: '16px 0', minWidth: 0 },
-  headerCard: { background: '#fff', borderRadius: 12, padding: '20px', display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 },
-  headerTitle: { fontSize: 22, fontWeight: 700 }, headerDesc: { fontSize: 13, color: '#65676b' },
+  sidebarFooter: { fontSize: 11, color: '#8e8e8e', padding: 8, textAlign: 'center' },
+  
+  feedCol: { flex: 1, maxWidth: 680, margin: '0 auto', minWidth: 0 },
+  headerCard: { background: '#fff', borderRadius: 12, padding: '20px', display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16, border: '1px solid #dbdbdb' },
+  headerIcon: { width: 56, height: 56, borderRadius: '50%', background: '#e6f4fa', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: 22, fontWeight: 700, margin: 0 }, 
+  headerDesc: { fontSize: 13, color: '#65676b', margin: 0 },
+  
   statsRow: { display: 'flex', gap: 12, marginBottom: 16 },
-  statCardSmall: { background: '#fff', borderRadius: 10, padding: '12px', textAlign: 'center', flex: 1 },
-  statNumberSmall: { fontSize: 20, fontWeight: 700, color: KL_BRAND },
-  applicationsGrid: { display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 16 },
-  applicationCard: { background: '#fff', borderRadius: 12, padding: '16px', boxShadow: '0 1px 2px rgba(0,0,0,.2)' },
-  cardHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 },
-  appliedDate: { fontSize: 12, color: '#65676b', display: 'flex', alignItems: 'center', gap: 4 },
-  jobTitle: { fontSize: 18, fontWeight: 600, marginBottom: 12, color: '#050505' },
+  statCardSmall: { background: '#fff', borderRadius: 10, padding: '16px 12px', textAlign: 'center', flex: 1, border: '1px solid #dbdbdb', fontSize: 14, color: '#65676b' },
+  statNumberSmall: { fontSize: 24, fontWeight: 700, color: KL_BRAND, marginBottom: 4 },
+  
+  applicationsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 },
+  applicationCard: { background: '#fff', borderRadius: 12, padding: '20px', border: '1px solid #dbdbdb', display: 'flex', flexDirection: 'column' },
+  cardHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 8 },
+  appliedDate: { fontSize: 12, color: '#8e8e8e', display: 'flex', alignItems: 'center', gap: 4 },
+  jobTitle: { fontSize: 18, fontWeight: 700, marginBottom: 12, color: '#050505' },
   jobDetail: { fontSize: 14, color: '#65676b', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 },
-  feedbackBox: { background: '#f8f9fa', padding: '8px', borderRadius: 8, fontSize: 13, marginTop: 12, marginBottom: 12 },
-  viewBtn: { background: KL_BRAND, border: 'none', borderRadius: 8, padding: '8px 16px', width: '100%', fontSize: 14, fontWeight: 500, color: '#fff' },
-  emptyState: { textAlign: 'center', padding: '60px 20px', background: '#fff', borderRadius: 12 },
-  browseBtn: { background: KL_BRAND, border: 'none', borderRadius: 8, padding: '10px 24px', marginTop: 16 },
-  rightSidebar: { width: 300, flexShrink: 0, padding: '12px 8px', position: 'sticky', top: 56, height: 'calc(100vh - 56px)', overflowY: 'auto' },
-  rightCard: { background: '#fff', borderRadius: 12, padding: '16px', marginBottom: 16 },
-  rightCardHeader: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid #dddfe2' },
-  tipsList: { listStyle: 'none', padding: 0, margin: 0, fontSize: 13, lineHeight: 2 },
-  statusGuide: { display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', fontSize: 13 },
+  feedbackBox: { background: '#fafafa', border: '1px solid #efefef', padding: '12px', borderRadius: 8, fontSize: 13, marginTop: 12, marginBottom: 16, color: '#262626' },
+  viewBtn: { background: KL_BRAND, border: 'none', borderRadius: 8, padding: '10px 16px', width: '100%', fontSize: 14, fontWeight: 600, color: '#fff', marginTop: 'auto' },
+  
+  emptyState: { textAlign: 'center', padding: '60px 20px', background: '#fff', borderRadius: 12, border: '1px solid #dbdbdb' },
+  browseBtn: { background: KL_BRAND, border: 'none', borderRadius: 8, padding: '10px 24px', marginTop: 16, fontWeight: 600 },
+  
+  rightSidebar: { width: 300, flexShrink: 0, position: 'sticky', top: 80, height: 'fit-content' },
+  rightCard: { background: '#fff', borderRadius: 12, padding: '16px', marginBottom: 16, border: '1px solid #dbdbdb' },
+  rightCardHeader: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 700, marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid #dbdbdb' },
+  tipsList: { listStyle: 'none', padding: 0, margin: 0, fontSize: 13, lineHeight: 2, color: '#65676b' },
+  statusGuide: { display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', fontSize: 13, color: '#65676b' },
 };
 
 export default Applications;
