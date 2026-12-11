@@ -3,7 +3,7 @@ import { Button, Spinner, Modal, Form, Badge } from 'react-bootstrap';
 import { 
   FaUsers, FaBriefcase, FaBan, FaTrash, FaEdit, FaUserPlus, 
   FaSearch, FaHome, FaBell, FaFacebookMessenger, FaEllipsisH,
-  FaUserShield, FaChartLine, FaExclamationTriangle, FaCheckCircle, FaClock, FaLeaf
+  FaUserShield, FaChartLine, FaExclamationTriangle, FaCheckCircle, FaClock, FaLeaf, FaBuilding
 } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import ClickableAvatar from '../components/Common/ClickableAvatar';
@@ -11,7 +11,6 @@ import Logo from '../components/Common/Logo';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
-// Eco-friendly color palette
 const colors = {
   primary: '#0095f6',
   secondary: '#4cb5f9',
@@ -32,17 +31,27 @@ const AdminDashboard = () => {
   const { user, token } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  
+  // States
   const [users, setUsers] = useState([]);
   const [employersList, setEmployersList] = useState([]);
   const [activeAdminTab, setActiveAdminTab] = useState('users');
+  
+  // Modals
   const [showUserModal, setShowUserModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
   const [showBlacklistModal, setShowBlacklistModal] = useState(false);
+  
+  // Form Data
   const [blacklistData, setBlacklistData] = useState({ employerName: '', country: '', reason: '', category: 'fraud' });
   const [userForm, setUserForm] = useState({ name: '', email: '', phone: '', password: '', role: 'worker', status: 'active' });
+  
+  // Filters
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  
+  // Pagination & Stats
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
   const [activeNav, setActiveNav] = useState('admin');
@@ -65,6 +74,12 @@ const AdminDashboard = () => {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const blacklistDataRes = blacklistRes.ok ? await blacklistRes.json() : [];
+
+      const employersRes = await fetch('https://kazi-linda.onrender.com/api/admin/employers', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const employersData = employersRes.ok ? await employersRes.json() : [];
+      setEmployersList(employersData);
       
       setStats(prev => ({ 
         ...prev,
@@ -98,22 +113,6 @@ const AdminDashboard = () => {
       fetchData();
     } else {
       toast.error('Failed to create user');
-    }
-  };
-
-  
-  const handleVerifyEmployer = async (employerId) => {
-    try {
-      const res = await fetch(`https://kazi-linda.onrender.com/api/admin/employers/${employerId}/verify`, {
-        method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (res.ok) {
-        toast.success('Employer verified successfully!');
-        fetchData();
-      }
-    } catch (err) {
-      toast.error('Failed to verify employer');
     }
   };
 
@@ -160,6 +159,23 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleVerifyEmployer = async (employerId) => {
+    try {
+      const res = await fetch(`https://kazi-linda.onrender.com/api/admin/employers/${employerId}/verify`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        toast.success('Employer verified successfully!');
+        fetchData();
+      } else {
+        toast.error('Failed to verify employer');
+      }
+    } catch (err) {
+      toast.error('Failed to verify employer');
+    }
+  };
+
   const handleNavigateToBlacklist = () => navigate('/blacklist');
   const handleNavigateToReports = () => navigate('/admin/reports');
   const handleNavigateToAnalytics = () => navigate('/admin/analytics');
@@ -174,7 +190,8 @@ const AdminDashboard = () => {
   ];
 
   const leftLinks = [
-    { icon: FaUsers, label: 'User Management', count: stats.totalUsers, color: colors.primary, active: true, onClick: () => {} },
+    { icon: FaUsers, label: 'User Management', count: stats.totalUsers, color: colors.primary, active: activeAdminTab === 'users', onClick: () => setActiveAdminTab('users') },
+    { icon: FaBuilding, label: 'Verify Employers', count: employersList.filter(e => !e.verified).length, color: colors.warning, active: activeAdminTab === 'employers', onClick: () => setActiveAdminTab('employers') },
     { icon: FaBriefcase, label: 'Job Moderation', count: stats.totalJobs, color: colors.secondary, onClick: handleNavigateToJobModeration },
     { icon: FaBan, label: 'Blacklist', count: stats.blacklisted, color: colors.danger, onClick: handleNavigateToBlacklist },
     { icon: FaExclamationTriangle, label: 'Reports', count: stats.pendingReports, color: colors.warning, onClick: handleNavigateToReports },
@@ -221,7 +238,7 @@ const AdminDashboard = () => {
           <button style={styles.navIconBtn}><div style={styles.navIconInner}><FaEllipsisH size={18} /></div></button>
           <button style={styles.navIconBtn}><div style={styles.navIconInner}><FaFacebookMessenger size={18} /></div></button>
           <button style={styles.navIconBtn}><div style={styles.navIconInner}><FaBell size={18} /></div><span style={styles.badge}>3</span></button>
-          <ClickableAvatar userId={user?._id} src={user?.profilePicture} size={40} />
+          <ClickableAvatar userId={user?._id} src={user?.profilePicture} size={40} asLink={false} />
         </div>
       </nav>
 
@@ -253,74 +270,123 @@ const AdminDashboard = () => {
         <main style={styles.feedCol}>
           <div style={styles.headerCard}>
             <div style={styles.headerIcon}><FaUserShield size={32} color={KL_BRAND} /></div>
-            <div><h1 style={styles.headerTitle}>Admin Dashboard</h1><p style={styles.headerDesc}>Manage users, moderate jobs, and oversee platform safety</p></div>
+            <div>
+              <h1 style={styles.headerTitle}>Admin Dashboard</h1>
+              <p style={styles.headerDesc}>Manage users, moderate jobs, and oversee platform safety</p>
+            </div>
             <Button style={styles.addUserBtn} onClick={() => setShowUserModal(true)}><FaUserPlus /> Add User</Button>
           </div>
 
           <div style={styles.statsGrid}>
-            <div style={styles.statCard} onClick={() => {}}><div style={{ ...styles.statIcon, background: colors.primary + '22' }}><FaUsers size={24} color={colors.primary} /></div><div><h3 style={styles.statNumber}>{stats.totalUsers}</h3><p style={styles.statLabel}>Total Users</p></div></div>
+            <div style={styles.statCard} onClick={() => setActiveAdminTab('users')}><div style={{ ...styles.statIcon, background: colors.primary + '22' }}><FaUsers size={24} color={colors.primary} /></div><div><h3 style={styles.statNumber}>{stats.totalUsers}</h3><p style={styles.statLabel}>Total Users</p></div></div>
             <div style={styles.statCard} onClick={handleNavigateToJobModeration}><div style={{ ...styles.statIcon, background: colors.secondary + '22' }}><FaBriefcase size={24} color={colors.secondary} /></div><div><h3 style={styles.statNumber}>{stats.totalJobs}</h3><p style={styles.statLabel}>Total Jobs</p></div></div>
             <div style={styles.statCard} onClick={handleNavigateToBlacklist}><div style={{ ...styles.statIcon, background: colors.danger + '22' }}><FaBan size={24} color={colors.danger} /></div><div><h3 style={styles.statNumber}>{stats.blacklisted}</h3><p style={styles.statLabel}>Blacklisted</p></div></div>
             <div style={styles.statCard} onClick={handleNavigateToReports}><div style={{ ...styles.statIcon, background: colors.warning + '22' }}><FaExclamationTriangle size={24} color={colors.warning} /></div><div><h3 style={styles.statNumber}>{stats.pendingReports}</h3><p style={styles.statLabel}>Pending Reports</p></div></div>
           </div>
 
-          
-          <div style={{ display: 'flex', gap: 16, marginBottom: 16, borderBottom: '1px solid #dbdbdb' }}>
-            <button onClick={() => setActiveAdminTab('users')} style={{ padding: '10px 0', background: 'none', border: 'none', borderBottom: activeAdminTab === 'users' ? '2px solid #0095f6' : 'none', fontWeight: 600, color: activeAdminTab === 'users' ? '#0095f6' : '#65676b', cursor: 'pointer' }}>Manage Users</button>
-            <button onClick={() => setActiveAdminTab('employers')} style={{ padding: '10px 0', background: 'none', border: 'none', borderBottom: activeAdminTab === 'employers' ? '2px solid #0095f6' : 'none', fontWeight: 600, color: activeAdminTab === 'employers' ? '#0095f6' : '#65676b', cursor: 'pointer' }}>Verify Employers</button>
+          {/* 🔥 TAB SWITCHER */}
+          <div style={{ display: 'flex', gap: 16, marginBottom: 16, borderBottom: `1px solid ${colors.border}` }}>
+            <button onClick={() => setActiveAdminTab('users')} style={{ padding: '10px 0', background: 'none', border: 'none', borderBottom: activeAdminTab === 'users' ? `2px solid ${KL_BRAND}` : '2px solid transparent', fontWeight: 600, color: activeAdminTab === 'users' ? KL_BRAND : '#65676b', cursor: 'pointer' }}>Manage Users</button>
+            <button onClick={() => setActiveAdminTab('employers')} style={{ padding: '10px 0', background: 'none', border: 'none', borderBottom: activeAdminTab === 'employers' ? `2px solid ${KL_BRAND}` : '2px solid transparent', fontWeight: 600, color: activeAdminTab === 'employers' ? KL_BRAND : '#65676b', cursor: 'pointer' }}>Verify Employers ({employersList.filter(e => !e.verified).length})</button>
           </div>
 
+          {/* 🔥 CONDITIONAL RENDERING */}
           {activeAdminTab === 'employers' ? (
             <div style={styles.tableCard}>
               <div style={styles.tableHeader}><span>Employer Verification</span><span style={styles.tableCount}>{employersList.length} employers</span></div>
-              <table style={styles.table}>
-                <thead><tr><th>Company / Name</th><th>Email</th><th>Status</th><th>Action</th></tr></thead>
-                <tbody>
-                  {employersList.map(emp => (
-                    <tr key={emp._id}>
-                      <td><strong>{emp.companyName || emp.name}</strong><br/><small>{emp.name}</small></td>
-                      <td>{emp.email}</td>
-                      <td>{emp.verified ? <Badge bg="success">✅ Verified</Badge> : <Badge bg="warning" text="dark">⏳ Pending</Badge>}</td>
-                      <td>{!emp.verified && <Button size="sm" style={{ background: '#0095f6' }} onClick={() => handleVerifyEmployer(emp._id)}>Verify</Button>}</td>
+              <div style={styles.tableContainer}>
+                <table style={styles.table}>
+                  <thead>
+                    <tr>
+                      <th style={styles.tableTh}>Company / Name</th>
+                      <th style={styles.tableTh}>Contact</th>
+                      <th style={styles.tableTh}>Status</th>
+                      <th style={styles.tableTh}>Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {employersList.map(emp => (
+                      <tr key={emp._id}>
+                        <td style={styles.tableTd}>
+                          <div style={styles.userCell}>
+                            <ClickableAvatar userId={emp._id} src={emp.profilePicture} size={36} asLink={false} />
+                            <div>
+                              <span style={styles.userName}>{emp.companyName || emp.name}</span>
+                              <div style={{ fontSize: 12, color: '#65676b' }}>{emp.name}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td style={styles.tableTd}>
+                          <div style={styles.contactCell}>
+                            <div><small>{emp.email}</small></div>
+                            <div><small style={styles.phoneText}>{emp.phone || 'No phone'}</small></div>
+                          </div>
+                        </td>
+                        <td style={styles.tableTd}>
+                          {emp.verified ? <Badge bg="success">✅ Verified</Badge> : <Badge bg="warning" text="dark">⏳ Pending</Badge>}
+                        </td>
+                        <td style={styles.tableTd}>
+                          {!emp.verified && (
+                            <Button size="sm" style={{ background: KL_BRAND, border: 'none' }} onClick={() => handleVerifyEmployer(emp._id)}>
+                              Verify
+                            </Button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           ) : (
-          <div style={styles.filtersBar}>
-            <div style={styles.filterGroup}><FaSearch style={styles.filterIcon} /><input type="text" style={styles.filterInput} placeholder="Search by name or email..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} /></div>
-            <select style={styles.filterSelect} value={roleFilter} onChange={e => setRoleFilter(e.target.value)}><option value="">All Roles</option><option value="worker">Workers</option><option value="employer">Employers</option><option value="admin">Admins</option></select>
-            <select style={styles.filterSelect} value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="">All Status</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option></select>
-          </div>
-
-          <div style={styles.tableCard}>
-            <div style={styles.tableHeader}><span>User Management</span><span style={styles.tableCount}>{filteredUsers.length} users</span></div>
-            <div style={styles.tableContainer}>
-              <table style={styles.table}>
-                <thead><tr><th style={styles.tableTh}>User</th><th style={styles.tableTh}>Contact</th><th style={styles.tableTh}>Role</th><th style={styles.tableTh}>Status</th><th style={styles.tableTh}>Actions</th></tr></thead>
-                <tbody>
-                  {paginatedUsers.map(u => (
-                    <tr key={u._id}>
-                      <td style={styles.tableTd}><div style={styles.userCell}><ClickableAvatar userId={u._id} src={u.profilePicture} size={36} /><span style={styles.userName}>{u.name}</span></div></td>
-                      <td style={styles.tableTd}><div style={styles.contactCell}><div><small>{u.email}</small></div><div><small style={styles.phoneText}>{u.phone || 'No phone'}</small></div></div></td>
-                      <td style={styles.tableTd}><Badge style={{ background: u.role === 'admin' ? colors.warning : u.role === 'employer' ? colors.primary : colors.accent }}>{u.role}</Badge></td>
-                      <td style={styles.tableTd}><Badge bg={u.status === 'active' ? 'success' : u.status === 'inactive' ? 'danger' : 'secondary'}>{u.status}</Badge></td>
-                      <td style={styles.tableTd}><div style={styles.actionButtons}><button style={styles.editBtn}><FaEdit size={14} /></button><button style={styles.deleteBtn} onClick={() => setShowDeleteConfirm(u._id)}><FaTrash size={14} /></button></div></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {totalPages > 1 && (
-              <div style={styles.pagination}>
-                <button style={{ ...styles.pageBtn, ...(currentPage === 1 && styles.pageBtnDisabled) }} onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))} disabled={currentPage === 1}>Previous</button>
-                <div style={styles.pageNumbers}>{[...Array(totalPages)].map((_, i) => (<button key={i+1} style={{ ...styles.pageNumber, ...(currentPage === i+1 ? styles.pageNumberActive : {}) }} onClick={() => setCurrentPage(i+1)}>{i+1}</button>))}</div>
-                <button style={{ ...styles.pageBtn, ...(currentPage === totalPages && styles.pageBtnDisabled) }} onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))} disabled={currentPage === totalPages}>Next</button>
+            <>
+              <div style={styles.filtersBar}>
+                <div style={styles.filterGroup}>
+                  <FaSearch style={styles.filterIcon} />
+                  <input type="text" style={styles.filterInput} placeholder="Search by name or email..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                </div>
+                <select style={styles.filterSelect} value={roleFilter} onChange={e => setRoleFilter(e.target.value)}>
+                  <option value="">All Roles</option>
+                  <option value="worker">Workers</option>
+                  <option value="employer">Employers</option>
+                  <option value="admin">Admins</option>
+                </select>
+                <select style={styles.filterSelect} value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+                  <option value="">All Status</option>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                  <option value="suspended">Suspended</option>
+                </select>
               </div>
-            )}
-          </div>
-          {filteredUsers.length === 0 && <div style={styles.emptyState}><FaUsers size={48} color={KL_BRAND} /><h4>No users found</h4><p>Try adjusting your search or filters</p></div>}
+
+              <div style={styles.tableCard}>
+                <div style={styles.tableHeader}><span>User Management</span><span style={styles.tableCount}>{filteredUsers.length} users</span></div>
+                <div style={styles.tableContainer}>
+                  <table style={styles.table}>
+                    <thead><tr><th style={styles.tableTh}>User</th><th style={styles.tableTh}>Contact</th><th style={styles.tableTh}>Role</th><th style={styles.tableTh}>Status</th><th style={styles.tableTh}>Actions</th></tr></thead>
+                    <tbody>
+                      {paginatedUsers.map(u => (
+                        <tr key={u._id}>
+                          <td style={styles.tableTd}><div style={styles.userCell}><ClickableAvatar userId={u._id} src={u.profilePicture} size={36} asLink={false} /><span style={styles.userName}>{u.name}</span></div></td>
+                          <td style={styles.tableTd}><div style={styles.contactCell}><div><small>{u.email}</small></div><div><small style={styles.phoneText}>{u.phone || 'No phone'}</small></div></div></td>
+                          <td style={styles.tableTd}><Badge style={{ background: u.role === 'admin' ? colors.warning : u.role === 'employer' ? colors.primary : colors.accent }}>{u.role}</Badge></td>
+                          <td style={styles.tableTd}><Badge bg={u.status === 'active' ? 'success' : u.status === 'inactive' ? 'danger' : 'secondary'}>{u.status}</Badge></td>
+                          <td style={styles.tableTd}><div style={styles.actionButtons}><button style={styles.editBtn}><FaEdit size={14} /></button><button style={styles.deleteBtn} onClick={() => setShowDeleteConfirm(u._id)}><FaTrash size={14} /></button></div></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {totalPages > 1 && (
+                  <div style={styles.pagination}>
+                    <button style={{ ...styles.pageBtn, ...(currentPage === 1 && styles.pageBtnDisabled) }} onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))} disabled={currentPage === 1}>Previous</button>
+                    <div style={styles.pageNumbers}>{[...Array(totalPages)].map((_, i) => (<button key={i+1} style={{ ...styles.pageNumber, ...(currentPage === i+1 ? styles.pageNumberActive : {}) }} onClick={() => setCurrentPage(i+1)}>{i+1}</button>))}</div>
+                    <button style={{ ...styles.pageBtn, ...(currentPage === totalPages && styles.pageBtnDisabled) }} onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))} disabled={currentPage === totalPages}>Next</button>
+                  </div>
+                )}
+              </div>
+              {filteredUsers.length === 0 && <div style={styles.emptyState}><FaUsers size={48} color={KL_BRAND} /><h4>No users found</h4><p>Try adjusting your search or filters</p></div>}
+            </>
           )}
         </main>
 
@@ -394,6 +460,7 @@ const styles = {
   leftSidebar: { width: 280, flexShrink: 0, padding: '12px 8px', position: 'sticky', top: 56, height: 'calc(100vh - 56px)', overflowY: 'auto' },
   sidebarProfileLink: { display: 'flex', alignItems: 'center', gap: 12, padding: '8px 8px', borderRadius: 8, textDecoration: 'none', color: colors.text, fontWeight: 500, fontSize: 15, marginBottom: 8 },
   sidebarNavItem: { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 8px', borderRadius: 8, border: 'none', background: 'transparent', cursor: 'pointer', width: '100%', textAlign: 'left', fontWeight: 500, fontSize: 14, color: colors.text },
+  sidebarNavItemActive: { background: colors.light },
   sidebarLinkText: { fontSize: 14, fontWeight: 500, color: colors.text, flex: 1 },
   sidebarCount: { fontSize: 12, fontWeight: 600, padding: '2px 8px', borderRadius: 12, minWidth: 24, textAlign: 'center' },
   sidebarDivider: { borderTop: `1px solid ${colors.border}`, margin: '12px 0' }, sidebarSectionTitle: { fontSize: 15, fontWeight: 700, color: '#65676b', padding: '8px 8px', marginBottom: 4 },
