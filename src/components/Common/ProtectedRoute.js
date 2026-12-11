@@ -1,28 +1,28 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Spinner } from 'react-bootstrap';
 
-const ProtectedRoute = ({ children, adminOnly = false, employerOnly = false, embassyOnly = false, workerOnly = false }) => {
+const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="text-center mt-5">
-        <Spinner animation="border" variant="warning" />
-        <p className="mt-2">Loading...</p>
-      </div>
-    );
+    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>Loading...</div>;
   }
 
-  if (!user) return <Navigate to="/login" replace />;
-  
-  // Role-specific access control
-  if (adminOnly && user.role !== 'admin') return <Navigate to="/dashboard" replace />;
-  if (employerOnly && user.role !== 'employer') return <Navigate to="/dashboard" replace />;
-  if (embassyOnly && user.role !== 'embassy') return <Navigate to="/dashboard" replace />;
-  if (workerOnly && user.role !== 'worker') return <Navigate to="/employer/dashboard" replace />;
+  // 1. If not logged in, kick to login
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
 
+  // 2. If allowedRoles is defined, check if user's role is in the list
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    // Redirect based on their actual role so they aren't stuck
+    if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
+    if (user.role === 'employer') return <Navigate to="/employer/dashboard" replace />;
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  // 3. Authorized
   return children;
 };
 

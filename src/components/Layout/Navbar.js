@@ -8,7 +8,7 @@ import NotificationBell from '../Common/NotificationBell';
 import {
   FaHome, FaBriefcase, FaSignOutAlt, FaUser, FaSignInAlt, FaUserPlus,
   FaTachometerAlt, FaBars, FaTimes, FaInfoCircle, FaEnvelope, FaNewspaper,
-  FaSearch, FaEllipsisH, FaUsers, FaShieldAlt, FaChevronDown
+  FaSearch, FaEllipsisH, FaUsers, FaShieldAlt, FaChevronDown, FaClipboardList
 } from 'react-icons/fa';
 
 const KL_BRAND = '#0095f6';
@@ -22,11 +22,26 @@ const GUEST_TABS = [
   { path: '/about', icon: FaInfoCircle, label: 'About' },
 ];
 
-// 2. Tabs for Authenticated Users (Logged in)
-const AUTH_TABS = [
+// 2. Tabs for Workers
+const WORKER_TABS = [
   { path: '/news', icon: FaNewspaper, label: 'Feed' },
-  { path: '/jobs', icon: FaBriefcase, label: 'Jobs' },
-  { path: '/friends', icon: FaUsers, label: 'Friends' },
+  { path: '/jobs', icon: FaBriefcase, label: 'Find Jobs' },
+  { path: '/applications', icon: FaClipboardList, label: 'My Applications' },
+  { path: '/friends', icon: FaUsers, label: 'Network' },
+];
+
+// 3. Tabs for Employers
+const EMPLOYER_TABS = [
+  { path: '/employer/dashboard', icon: FaTachometerAlt, label: 'Dashboard' },
+  { path: '/employer/applications', icon: FaClipboardList, label: 'Applications' },
+  { path: '/news', icon: FaNewspaper, label: 'Feed' },
+];
+
+// 4. Tabs for Admin
+const ADMIN_TABS = [
+  { path: '/admin/dashboard', icon: FaShieldAlt, label: 'Admin Dashboard' },
+  { path: '/admin/jobs', icon: FaBriefcase, label: 'Moderate Jobs' },
+  { path: '/news', icon: FaNewspaper, label: 'Feed' },
 ];
 
 const Navbar = () => {
@@ -69,20 +84,19 @@ const Navbar = () => {
     setProfileOpen(false);
   };
 
-  const getDashboardPath = () => {
-    if (!user) return '/';
-    const map = { admin: '/admin/dashboard', employer: '/employer/dashboard', embassy: '/embassy/dashboard' };
-    return map[user.role] || '/dashboard';
-  };
-
   const isActive = (path) =>
     path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
 
   const userName = user?.name?.split(' ')[0] || 'User';
   const userInitials = user?.name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || 'KL';
 
-  // 🔥 THIS IS THE MAGIC: Choose which tabs to show based on login status
-  const displayTabs = user ? AUTH_TABS : GUEST_TABS;
+  // 🔥 DYNAMIC TABS BASED ON ROLE
+  let displayTabs = GUEST_TABS;
+  if (user) {
+    if (user.role === 'admin') displayTabs = ADMIN_TABS;
+    else if (user.role === 'employer') displayTabs = EMPLOYER_TABS;
+    else displayTabs = WORKER_TABS;
+  }
 
   return (
     <>
@@ -144,7 +158,7 @@ const Navbar = () => {
                     )}
                     <div style={{ marginLeft: 10 }}>
                       <div style={{ fontWeight: 700, fontSize: 15, color: '#050505' }}>{user.name}</div>
-                      <div style={{ fontSize: 13, color: '#65676b' }}>{user.role || 'Member'}</div>
+                      <div style={{ fontSize: 13, color: '#65676b', textTransform: 'capitalize' }}>{user.role || 'Member'}</div>
                     </div>
                   </div>
                   <div style={s.dropdownDivider} />
@@ -154,12 +168,22 @@ const Navbar = () => {
                     </span>
                     My Profile
                   </Link>
-                  <Link to={getDashboardPath()} style={s.dropdownItem} onClick={() => setProfileOpen(false)}>
-                    <span style={{ ...s.dropdownIcon, background: KL_BRAND + '22' }}>
-                      <FaTachometerAlt size={14} color={KL_BRAND} />
-                    </span>
-                    Dashboard
-                  </Link>
+                  {user.role === 'employer' && (
+                    <Link to="/employer/dashboard" style={s.dropdownItem} onClick={() => setProfileOpen(false)}>
+                      <span style={{ ...s.dropdownIcon, background: KL_BRAND + '22' }}>
+                        <FaTachometerAlt size={14} color={KL_BRAND} />
+                      </span>
+                      Employer Dashboard
+                    </Link>
+                  )}
+                  {user.role === 'admin' && (
+                    <Link to="/admin/dashboard" style={s.dropdownItem} onClick={() => setProfileOpen(false)}>
+                      <span style={{ ...s.dropdownIcon, background: KL_BRAND + '22' }}>
+                        <FaShieldAlt size={14} color={KL_BRAND} />
+                      </span>
+                      Admin Dashboard
+                    </Link>
+                  )}
                   <Link to="/profile/edit" style={s.dropdownItem} onClick={() => setProfileOpen(false)}>
                     <span style={{ ...s.dropdownIcon, background: '#1877f222' }}>
                       <FaUser size={14} color="#1877f2" />
@@ -186,7 +210,7 @@ const Navbar = () => {
               </Link>
             </div>
           )}
-
+          
           <button style={{ ...s.iconBtn, display: 'none' }} className="kl-mobile-toggle" onClick={() => setMobileOpen(o => !o)}>
             <div style={s.iconInner}>
               {mobileOpen ? <FaTimes size={18} color="#050505" /> : <FaBars size={18} color="#050505" />}
@@ -204,30 +228,10 @@ const Navbar = () => {
             </Link>
           ))}
           <div style={{ borderTop: '1px solid #dddfe2', margin: '8px 0' }} />
-          {user ? (
-            <>
-              <Link to={`/profile/${user._id}`} style={s.mobileLink} onClick={() => setMobileOpen(false)}>
-                <FaUser size={20} color="#0095f6" style={{ marginRight: 12 }} /> My Profile
-              </Link>
-              <Link to={getDashboardPath()} style={s.mobileLink} onClick={() => setMobileOpen(false)}>
-                <FaTachometerAlt size={20} color={KL_BRAND} style={{ marginRight: 12 }} /> Dashboard
-              </Link>
-              <Link to="/profile/edit" style={s.mobileLink} onClick={() => setMobileOpen(false)}>
-                <FaUser size={20} color="#1877f2" style={{ marginRight: 12 }} /> Edit Profile
-              </Link>
-              <button style={{ ...s.mobileLink, border: 'none', background: 'transparent', width: '100%', cursor: 'pointer', color: '#e41e3f' }} onClick={handleLogout}>
-                <FaSignOutAlt size={20} color="#e41e3f" style={{ marginRight: 12 }} /> Log Out
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" style={s.mobileLink} onClick={() => setMobileOpen(false)}>
-                <FaSignInAlt size={20} color={KL_BRAND} style={{ marginRight: 12 }} /> Log In
-              </Link>
-              <Link to="/register" style={s.mobileLink} onClick={() => setMobileOpen(false)}>
-                <FaUserPlus size={20} color={KL_BRAND} style={{ marginRight: 12 }} /> Register
-              </Link>
-            </>
+          {user && (
+            <button style={{ ...s.mobileLink, border: 'none', background: 'transparent', width: '100%', cursor: 'pointer', color: '#e41e3f' }} onClick={handleLogout}>
+              <FaSignOutAlt size={20} color="#e41e3f" style={{ marginRight: 12 }} /> Log Out
+            </button>
           )}
         </div>
       )}
@@ -238,36 +242,20 @@ const Navbar = () => {
           .kl-nav-center { display: none !important; }
           .kl-search-box { display: none !important; }
         }
-        nav a:hover, nav button:hover { opacity: .88; }
-        .kl-dd-item:hover { background: #f0f2f5; }
-        .kl-mobile-link:hover { background: #f0f2f5; }
-        .kl-tab:hover { background: #f0f2f5; }
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-thumb { background: #bcc0c4; border-radius: 4px; }
       `}</style>
     </>
   );
 };
 
 const s = {
-  nav: {
-    position: 'sticky', top: 0, left: 0, right: 0, zIndex: 300,
-    height: 56, background: '#fff',
-    borderBottom: '1px solid #dddfe2',
-    boxShadow: '0 2px 4px rgba(0,0,0,.08)',
-    display: 'flex', alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '0 12px',
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-  },
+  nav: { position: 'sticky', top: 0, left: 0, right: 0, zIndex: 300, height: 56, background: '#fff', borderBottom: '1px solid #dddfe2', boxShadow: '0 2px 4px rgba(0,0,0,.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px', fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" },
   navLeft: { display: 'flex', alignItems: 'center', gap: 8, flex: 1 },
   logoBox: { width: 40, height: 40, borderRadius: '50%', background: '#0095f6', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', flexShrink: 0 },
-  logoText: { color: '#fff', fontWeight: 900, fontSize: 17, fontStyle: 'italic' },
   searchBox: { position: 'relative', display: 'flex', alignItems: 'center' },
   searchIcon: { position: 'absolute', left: 12, color: '#65676b', fontSize: 13, pointerEvents: 'none' },
   searchInput: { background: '#f0f2f5', border: 'none', borderRadius: 20, padding: '8px 16px 8px 34px', fontSize: 15, outline: 'none', width: 220, color: '#050505' },
   navCenter: { display: 'flex', gap: 2, flex: 1, justifyContent: 'center' },
-  navTab: { position: 'relative', width: 80, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10, textDecoration: 'none', transition: 'background .15s' },
+  navTab: { position: 'relative', width: 90, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10, textDecoration: 'none', transition: 'background .15s' },
   navTabActive: { background: '#e6f4fa' },
   navTabLine: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 3, background: '#0095f6', borderRadius: '2px 2px 0 0' },
   navRight: { display: 'flex', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'flex-end' },
@@ -281,8 +269,6 @@ const s = {
   loginBtn: { display: 'inline-flex', alignItems: 'center', background: '#e6f4fa', color: '#0095f6', border: '1px solid #0095f6', borderRadius: 6, padding: '6px 14px', fontWeight: 700, fontSize: 14, textDecoration: 'none' },
   registerBtn: { display: 'inline-flex', alignItems: 'center', background: '#0095f6', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 14px', fontWeight: 700, fontSize: 14, textDecoration: 'none' },
   dropdown: { position: 'absolute', top: 'calc(100% + 8px)', right: 0, background: '#fff', borderRadius: 12, boxShadow: '0 4px 20px rgba(0,0,0,.15)', minWidth: 180, zIndex: 400, overflow: 'hidden', padding: '8px 0' },
-  dropdownHeader: { fontSize: 17, fontWeight: 700, color: '#050505', padding: '8px 16px 4px' },
-  dropdownEmpty: { fontSize: 14, color: '#65676b', padding: '8px 16px 12px', textAlign: 'center' },
   dropdownProfileCard: { display: 'flex', alignItems: 'center', padding: '12px 16px' },
   dropdownDivider: { borderTop: '1px solid #f0f2f5', margin: '4px 0' },
   dropdownItem: { display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', fontSize: 15, color: '#050505', textDecoration: 'none', cursor: 'pointer' },
