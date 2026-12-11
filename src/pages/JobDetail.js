@@ -6,6 +6,7 @@ import { Button, Spinner, Alert, Badge } from 'react-bootstrap';
 import { FaMapMarkerAlt, FaMoneyBillWave, FaBuilding, FaCheckCircle, FaArrowLeft, FaClock, FaShieldAlt, FaHome, FaSearch, FaBell, FaFacebookMessenger, FaEllipsisH, FaUsers, FaBriefcase } from 'react-icons/fa';
 import ClickableAvatar from '../components/Common/ClickableAvatar';
 import Logo from '../components/Common/Logo';
+import VerifiedBadge from '../components/Common/VerifiedBadge';
 import toast from 'react-hot-toast';
 
 const colors = {
@@ -91,7 +92,7 @@ const JobDetail = () => {
               <div><FaMapMarkerAlt color={KL_BRAND} /> {job.country}, {job.city || 'N/A'}</div>
               <div><FaMoneyBillWave color={KL_BRAND} /> {job.salary} {job.salaryCurrency || 'KES'}/month</div>
               <div><FaClock color={KL_BRAND} /> {job.contractDuration} months</div>
-              {job.employerId && <div><FaBuilding color={KL_BRAND} /> {job.employerId.name}</div>}
+              {job.employerId && <div><FaBuilding color={KL_BRAND} /> {job.employerId.name} {job.employerId.verified && <VerifiedBadge size={16} />}</div>}
             </div>
             <div><h5 style={{ color: colors.text }}>Job Description</h5><p>{job.description}</p></div>
             {job.requirements?.length > 0 && (<><h5 style={{ color: colors.text }}>Requirements</h5><ul>{job.requirements.map((r, i) => <li key={i}>{r}</li>)}</ul></>)}

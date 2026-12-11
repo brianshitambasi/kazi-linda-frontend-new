@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import ClickableAvatar from '../components/Common/ClickableAvatar';
 import FollowButton from '../components/Common/FollowButton';
 import FollowListModal from '../components/Common/FollowListModal';
+import VerifiedBadge from '../components/Common/VerifiedBadge';
 import {
   FaMapMarkerAlt, FaEnvelope, FaEdit, FaCamera, FaThumbsUp, FaComment,
   FaShare, FaEllipsisH, FaHeart, FaBell, FaSearch, FaUsers,
@@ -284,7 +285,7 @@ const Profile = () => {
               )}
             </div>
             <div style={s.profileMeta}>
-              <h1 style={s.profileName}>{displayName}</h1>
+              <h1 style={s.profileName}>{displayName} {profile.role === "employer" && profile.verified && <VerifiedBadge size={24} />}</h1>
               <div style={{ ...s.profileRoleBadge, background: roleColor + '18', color: roleColor }}>
                 {profile.role || 'Member'}
               </div>

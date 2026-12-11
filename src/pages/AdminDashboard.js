@@ -33,6 +33,8 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState([]);
+  const [employersList, setEmployersList] = useState([]);
+  const [activeAdminTab, setActiveAdminTab] = useState('users');
   const [showUserModal, setShowUserModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
   const [showBlacklistModal, setShowBlacklistModal] = useState(false);
@@ -96,6 +98,22 @@ const AdminDashboard = () => {
       fetchData();
     } else {
       toast.error('Failed to create user');
+    }
+  };
+
+  
+  const handleVerifyEmployer = async (employerId) => {
+    try {
+      const res = await fetch(`https://kazi-linda.onrender.com/api/admin/employers/${employerId}/verify`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        toast.success('Employer verified successfully!');
+        fetchData();
+      }
+    } catch (err) {
+      toast.error('Failed to verify employer');
     }
   };
 
@@ -246,6 +264,30 @@ const AdminDashboard = () => {
             <div style={styles.statCard} onClick={handleNavigateToReports}><div style={{ ...styles.statIcon, background: colors.warning + '22' }}><FaExclamationTriangle size={24} color={colors.warning} /></div><div><h3 style={styles.statNumber}>{stats.pendingReports}</h3><p style={styles.statLabel}>Pending Reports</p></div></div>
           </div>
 
+          
+          <div style={{ display: 'flex', gap: 16, marginBottom: 16, borderBottom: '1px solid #dbdbdb' }}>
+            <button onClick={() => setActiveAdminTab('users')} style={{ padding: '10px 0', background: 'none', border: 'none', borderBottom: activeAdminTab === 'users' ? '2px solid #0095f6' : 'none', fontWeight: 600, color: activeAdminTab === 'users' ? '#0095f6' : '#65676b', cursor: 'pointer' }}>Manage Users</button>
+            <button onClick={() => setActiveAdminTab('employers')} style={{ padding: '10px 0', background: 'none', border: 'none', borderBottom: activeAdminTab === 'employers' ? '2px solid #0095f6' : 'none', fontWeight: 600, color: activeAdminTab === 'employers' ? '#0095f6' : '#65676b', cursor: 'pointer' }}>Verify Employers</button>
+          </div>
+
+          {activeAdminTab === 'employers' ? (
+            <div style={styles.tableCard}>
+              <div style={styles.tableHeader}><span>Employer Verification</span><span style={styles.tableCount}>{employersList.length} employers</span></div>
+              <table style={styles.table}>
+                <thead><tr><th>Company / Name</th><th>Email</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  {employersList.map(emp => (
+                    <tr key={emp._id}>
+                      <td><strong>{emp.companyName || emp.name}</strong><br/><small>{emp.name}</small></td>
+                      <td>{emp.email}</td>
+                      <td>{emp.verified ? <Badge bg="success">✅ Verified</Badge> : <Badge bg="warning" text="dark">⏳ Pending</Badge>}</td>
+                      <td>{!emp.verified && <Button size="sm" style={{ background: '#0095f6' }} onClick={() => handleVerifyEmployer(emp._id)}>Verify</Button>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
           <div style={styles.filtersBar}>
             <div style={styles.filterGroup}><FaSearch style={styles.filterIcon} /><input type="text" style={styles.filterInput} placeholder="Search by name or email..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} /></div>
             <select style={styles.filterSelect} value={roleFilter} onChange={e => setRoleFilter(e.target.value)}><option value="">All Roles</option><option value="worker">Workers</option><option value="employer">Employers</option><option value="admin">Admins</option></select>
@@ -279,6 +321,7 @@ const AdminDashboard = () => {
             )}
           </div>
           {filteredUsers.length === 0 && <div style={styles.emptyState}><FaUsers size={48} color={KL_BRAND} /><h4>No users found</h4><p>Try adjusting your search or filters</p></div>}
+          )}
         </main>
 
         <aside style={styles.rightSidebar}>

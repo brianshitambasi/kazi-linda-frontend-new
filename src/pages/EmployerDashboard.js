@@ -4,6 +4,7 @@ import { jobAPI } from '../services/api';
 import { Card, Button, Form, Table, Modal, Spinner, Badge, Row, Col } from 'react-bootstrap';
 import { FaPlus, FaEdit, FaTrash } from 'react-icons/fa';
 import DashboardLayout from '../components/Layout/DashboardLayout';
+import VerifiedBadge from '../components/Common/VerifiedBadge';
 import ClickableAvatar from '../components/Common/ClickableAvatar';
 import toast from 'react-hot-toast';
 
@@ -19,6 +20,7 @@ const EmployerDashboard = () => {
   const { user, token } = useAuth();
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isVerified, setIsVerified] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editingJob, setEditingJob] = useState(null);
   
@@ -131,13 +133,18 @@ const EmployerDashboard = () => {
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div className="d-flex align-items-center gap-3">
           <ClickableAvatar userId={user._id} src={user.profilePicture} name={user.name} size={50} />
-          <h1>Manage Jobs</h1>
+          <h1 style={{ display: "flex", alignItems: "center" }}>Manage Jobs {isVerified && <VerifiedBadge size={24} />}</h1>
         </div>
         <Button style={{ background: '#0095f6', border: 'none' }} onClick={() => { resetForm(); setShowModal(true); }}>
           <FaPlus /> Post New Job
         </Button>
       </div>
 
+      {!isVerified && (
+          <div style={{ background: '#fff3cd', color: '#856404', padding: '12px 20px', borderRadius: 8, marginBottom: 16, border: '1px solid #ffeeba', fontWeight: 500 }}>
+            ⏳ Your employer account is pending verification. Admin (Customer Care) will review it shortly.
+          </div>
+      )}
       {jobs.length === 0 ? (
         <Card className="text-center py-5">
           <Card.Body>
