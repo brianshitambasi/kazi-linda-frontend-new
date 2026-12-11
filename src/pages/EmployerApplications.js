@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, Table, Badge, Button, Modal, Form, Spinner, Row, Col } from 'react-bootstrap';
+import { Card, Table, Badge, Button, Form, Spinner, Row, Col } from 'react-bootstrap';
 import { useAuth } from '../context/AuthContext';
 import { 
-  FaCheck, FaTimes, FaEye, FaSearch, FaBriefcase, 
-  FaUsers, FaUserCheck, FaClock, FaEnvelope, FaLeaf
+  FaCheck, FaTimes, FaEye, FaBriefcase, FaUsers, 
+  FaUserCheck, FaClock, FaEnvelope, FaLeaf, FaWindowClose
 } from 'react-icons/fa';
 import ClickableAvatar from '../components/Common/ClickableAvatar';
 import toast from 'react-hot-toast';
@@ -18,9 +18,7 @@ const colors = {
   dark: '#00376b',
   light: '#e6f4fa',
   gradient: 'linear-gradient(135deg, #00376b 0%, #0095f6 50%, #4cb5f9 100%)',
-  gradientLight: 'linear-gradient(135deg, #e6f4fa 0%, #C8E6C9 100%)',
   text: '#00376b',
-  textLight: '#fff',
   border: '#dbdbdb'
 };
 
@@ -204,69 +202,79 @@ const EmployerApplications = () => {
         </aside>
       </div>
 
-      {/* 🔥 CLEAN BOOTSTRAP MODAL 🔥 */}
-      <Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg">
-        <Modal.Header closeButton>
-          <Modal.Title className="fw-bold">Review Application</Modal.Title>
-        </Modal.Header>
-        <Modal.Body className="p-4">
-          {selectedApp && (
-            <>
-              <div className="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
-                <ClickableAvatar userId={selectedApp.workerId?._id} src={selectedApp.workerId?.profilePicture} size={64} asLink={false} />
-                <div>
-                  <h5 className="mb-0 fw-bold">{selectedApp.workerId?.name}</h5>
-                  <p className="text-muted mb-0"><FaEnvelope className="me-1" /> {selectedApp.workerId?.email}</p>
-                </div>
-              </div>
-
-              <Row className="mb-3">
-                <Col md={12}>
-                  <h6 className="text-muted text-uppercase fw-bold" style={{ fontSize: 12 }}>Job Applied For</h6>
-                  <p className="fw-semibold text-primary fs-5">{selectedApp.jobId?.title} - {selectedApp.jobId?.country}</p>
-                </Col>
-              </Row>
-
-              <Row className="mb-3">
-                <Col md={6}>
-                  <h6 className="text-muted text-uppercase fw-bold" style={{ fontSize: 12 }}>Skills</h6>
-                  <div className="d-flex flex-wrap gap-2">
-                    {selectedApp.workerId?.skills?.length > 0 ? selectedApp.workerId.skills.map((s, i) => (
-                      <Badge key={i} bg="light" text="dark" className="border px-3 py-2 rounded-pill">{s}</Badge>
-                    )) : <span className="text-muted">No skills listed</span>}
+      {/* 🔥 100% CUSTOM MODAL OVERLAY (NO BOOTSTRAP BUGS) 🔥 */}
+      {showModal && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modalContent}>
+            <div style={styles.modalHeader}>
+              <h4 style={{ margin: 0, fontWeight: 700, color: colors.text }}>Review Application</h4>
+              <button onClick={() => setShowModal(false)} style={styles.closeBtn}><FaWindowClose size={24} color="#65676b" /></button>
+            </div>
+            
+            <div style={styles.modalBody}>
+              {selectedApp && (
+                <>
+                  <div style={styles.userInfoCard}>
+                    <ClickableAvatar userId={selectedApp.workerId?._id} src={selectedApp.workerId?.profilePicture} size={64} asLink={false} />
+                    <div>
+                      <h5 style={{ margin: 0, fontWeight: 700 }}>{selectedApp.workerId?.name}</h5>
+                      <p style={{ margin: 0, color: '#65676b' }}><FaEnvelope size={12} className="me-1" /> {selectedApp.workerId?.email}</p>
+                    </div>
                   </div>
-                </Col>
-                <Col md={6}>
-                  <h6 className="text-muted text-uppercase fw-bold" style={{ fontSize: 12 }}>Experience</h6>
-                  <p className="mb-0">{selectedApp.workerId?.experience || 'Not provided'}</p>
-                </Col>
-              </Row>
 
-              <hr className="my-4" />
-              
-              <Form.Group>
-                <Form.Label className="fw-bold">Feedback (Optional)</Form.Label>
-                <Form.Control 
-                  as="textarea" 
-                  rows={3} 
-                  value={feedback} 
-                  onChange={(e) => setFeedback(e.target.value)} 
-                  placeholder="Add feedback for the applicant..." 
-                  style={{ borderRadius: 8 }} 
-                />
-              </Form.Group>
-            </>
-          )}
-        </Modal.Body>
-        <Modal.Footer className="border-0 pt-0">
-          <Button variant="outline-danger" onClick={() => updateStatus(selectedApp._id, 'rejected')} disabled={processing} className="px-4 py-2 fw-bold rounded-pill">
-            <FaTimes className="me-1" /> Reject
-          </Button>
-          <Button variant="primary" onClick={() => updateStatus(selectedApp._id, 'accepted')} disabled={processing} className="px-4 py-2 fw-bold rounded-pill" style={{ background: colors.primary, border: 'none' }}>
-            <FaCheck className="me-1" /> Accept
-          </Button>
-        </Modal.Footer>
-      </Modal>
+                  <div style={styles.section}>
+                    <div style={styles.sectionTitle}>Job Applied For</div>
+                    <div style={{ fontSize: 18, fontWeight: 600, color: colors.primary }}>{selectedApp.jobId?.title} - {selectedApp.jobId?.country}</div>
+                  </div>
+
+                  <div style={styles.section}>
+                    <div style={styles.sectionTitle}>Skills</div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      {selectedApp.workerId?.skills?.length > 0 ? selectedApp.workerId.skills.map((s, i) => (
+                        <span key={i} style={styles.skillTag}>{s}</span>
+                      )) : <span style={{ color: '#65676b' }}>No skills listed</span>}
+                    </div>
+                  </div>
+
+                  <div style={styles.section}>
+                    <div style={styles.sectionTitle}>Experience</div>
+                    <p style={{ margin: 0, color: '#262626' }}>{selectedApp.workerId?.experience || 'Not provided'}</p>
+                  </div>
+
+                  <div style={styles.section}>
+                    <div style={styles.sectionTitle}>Feedback (Optional)</div>
+                    <Form.Control 
+                      as="textarea" 
+                      rows={3} 
+                      value={feedback} 
+                      onChange={(e) => setFeedback(e.target.value)} 
+                      placeholder="Add feedback for the applicant..." 
+                      style={{ borderRadius: 8, border: `1px solid ${colors.border}` }} 
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div style={styles.modalFooter}>
+              <button 
+                onClick={() => updateStatus(selectedApp._id, 'rejected')} 
+                disabled={processing} 
+                style={{ ...styles.actionBtn, background: '#efefef', color: '#e41e3f' }}
+              >
+                <FaTimes /> Reject
+              </button>
+              <button 
+                onClick={() => updateStatus(selectedApp._id, 'accepted')} 
+                disabled={processing} 
+                style={{ ...styles.actionBtn, background: colors.primary, color: '#fff' }}
+              >
+                <FaCheck /> Accept
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -307,6 +315,101 @@ const styles = {
   rightCard: { background: '#fff', borderRadius: 12, padding: '16px', marginBottom: 16, border: `1px solid ${colors.border}` },
   rightCardHeader: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, marginBottom: 12, paddingBottom: 8, borderBottom: `1px solid ${colors.border}` },
   tipsList: { listStyle: 'none', padding: 0, margin: 0, fontSize: 13, lineHeight: 2, color: '#65676b' },
+
+  // 🔥 CUSTOM MODAL STYLES
+  modalOverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 9999,
+    padding: 20
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    width: '100%',
+    maxWidth: 600,
+    maxHeight: '90vh',
+    display: 'flex',
+    flexDirection: 'column',
+    overflow: 'hidden',
+    boxShadow: '0 4px 24px rgba(0,0,0,0.2)'
+  },
+  modalHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: '16px 24px',
+    borderBottom: `1px solid ${colors.border}`
+  },
+  closeBtn: {
+    background: 'transparent',
+    border: 'none',
+    cursor: 'pointer',
+    padding: 0,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  modalBody: {
+    padding: '24px',
+    overflowY: 'auto'
+  },
+  userInfoCard: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 16,
+    marginBottom: 24,
+    padding: 16,
+    background: '#fafafa',
+    borderRadius: 12,
+    border: `1px solid ${colors.border}`
+  },
+  section: {
+    marginBottom: 20
+  },
+  sectionTitle: {
+    fontSize: 12,
+    fontWeight: 700,
+    color: '#65676b',
+    textTransform: 'uppercase',
+    marginBottom: 8
+  },
+  skillTag: {
+    background: colors.light,
+    color: colors.text,
+    padding: '6px 12px',
+    borderRadius: 20,
+    fontSize: 13,
+    fontWeight: 500,
+    border: `1px solid ${colors.border}`
+  },
+  modalFooter: {
+    display: 'flex',
+    gap: 12,
+    padding: '16px 24px',
+    borderTop: `1px solid ${colors.border}`,
+    background: '#fff'
+  },
+  actionBtn: {
+    flex: 1,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    padding: '12px',
+    border: 'none',
+    borderRadius: 8,
+    fontSize: 16,
+    fontWeight: 600,
+    cursor: 'pointer'
+  }
 };
 
 export default EmployerApplications;
