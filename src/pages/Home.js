@@ -377,11 +377,11 @@ const Home = () => {
           <Card style={{ padding: 16, marginBottom: 16 }}>
             <div style={s.sidebarSectionTitle}>Trending Destinations</div>
             {[
-              { country: 'Saudi Arabia',        jobs: 142, flag: '������' },
-              { country: 'United Arab Emirates',jobs: 98,  flag: '������' },
-              { country: 'Qatar',               jobs: 76,  flag: '������' },
-              { country: 'Canada',              jobs: 54,  flag: '������' },
-              { country: 'Germany',             jobs: 41,  flag: '������' },
+              { country: 'Saudi Arabia',        jobs: 142, flag: '' },
+              { country: 'United Arab Emirates',jobs: 98,  flag: '' },
+              { country: 'Qatar',               jobs: 76,  flag: '' },
+              { country: 'Canada',              jobs: 54,  flag: '' },
+              { country: 'Germany',             jobs: 41,  flag: '' },
             ].map(({ country, jobs, flag }) => (
               <div key={country} style={s.destinationRow}>
                 <span style={{ fontSize: 22 }}>{flag}</span>

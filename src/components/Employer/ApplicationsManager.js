@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import moment from 'moment';
 
-const KL_BRAND = '#0095f6';
+const KL_BRAND = '#f39c12';
 
 const ApplicationsManager = ({ jobId, show, onHide, onStatusChange }) => {
   const { token } = useAuth();
@@ -89,7 +89,7 @@ const ApplicationsManager = ({ jobId, show, onHide, onStatusChange }) => {
     <>
       <Modal show={show} onHide={onHide} size="lg" centered>
         <Modal.Header closeButton style={{ background: KL_BRAND, color: 'white' }}>
-          <Modal.Title>í³‹ Job Applications ({applications.length})</Modal.Title>
+          <Modal.Title>. Job Applications ({applications.length})</Modal.Title>
         </Modal.Header>
         <Modal.Body style={{ maxHeight: '70vh', overflowY: 'auto' }}>
           {applications.length === 0 ? (
@@ -180,7 +180,7 @@ const ApplicationsManager = ({ jobId, show, onHide, onStatusChange }) => {
       {/* Worker Details Modal */}
       <Modal show={showWorkerModal} onHide={() => setShowWorkerModal(false)} size="md" centered>
         <Modal.Header closeButton style={{ background: KL_BRAND, color: 'white' }}>
-          <Modal.Title>í±¤ Worker Details</Modal.Title>
+          <Modal.Title>. Worker Details</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           {selectedApp && (

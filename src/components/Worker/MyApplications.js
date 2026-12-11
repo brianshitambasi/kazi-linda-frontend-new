@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Link } from 'react-router-dom';
 import moment from 'moment';
 
-const KL_BRAND = '#0095f6';
+const KL_BRAND = '#f39c12';
 
 const MyApplications = () => {
   const { token } = useAuth();
@@ -34,7 +34,7 @@ const MyApplications = () => {
     switch(status) {
       case 'accepted': return <FaCheckCircle size={24} color="#28a745" />;
       case 'rejected': return <FaTimesCircle size={24} color="#dc3545" />;
-      default: return <FaClock size={24} color="#0095f6" />;
+      default: return <FaClock size={24} color="#f39c12" />;
     }
   };
 
@@ -57,7 +57,7 @@ const MyApplications = () => {
 
   return (
     <div className="container py-4">
-      <h2 className="mb-4" style={{ color: KL_BRAND }}>í³‹ My Job Applications</h2>
+      <h2 className="mb-4" style={{ color: KL_BRAND }}>. My Job Applications</h2>
       
       {applications.length === 0 ? (
         <Alert variant="info" className="text-center">

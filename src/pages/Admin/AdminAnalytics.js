@@ -9,7 +9,7 @@ import { Line, Bar, Doughnut } from 'react-chartjs-2';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend, ArcElement, Filler);
 
-const KL_BRAND = '#0095f6';
+const KL_BRAND = '#f39c12';
 
 const AdminAnalytics = () => {
   const { user, token } = useAuth();
@@ -88,7 +88,7 @@ const AdminAnalytics = () => {
           <Col md={6}><Card style={styles.chartCard}><Card.Header style={styles.chartHeader}><span><FaGlobe className="me-2" /> Top Countries</span></Card.Header><Card.Body style={{ height: '320px', display: 'flex', justifyContent: 'center' }}><div style={{ width: '280px', height: '280px' }}><Doughnut data={countryDistributionData} options={{ responsive: true }} /></div></Card.Body></Card></Col></Row>
         </main>
 
-        <aside style={styles.rightSidebar}><div style={styles.rightCard}><div style={styles.rightCardHeader}><FaChartLine color={KL_BRAND} /><span>Key Insights</span></div><ul style={styles.insightsList}><li>Ì≥à User growth up 23%</li><li>Ì≤º Job posts increased by 15%</li><li>‚≠ê 4.8/5 platform rating</li></ul></div><div style={styles.rightCard}><div style={styles.rightCardHeader}><FaClock color={KL_BRAND} /><span>Recent Activity</span></div><div style={styles.engagementItem}><span>Post Reactions</span><span>2,847</span></div></div><div style={styles.sidebarFooter}>Updated: {new Date().toLocaleDateString()}<br />¬© {new Date().getFullYear()} KaziLinda</div></aside>
+        <aside style={styles.rightSidebar}><div style={styles.rightCard}><div style={styles.rightCardHeader}><FaChartLine color={KL_BRAND} /><span>Key Insights</span></div><ul style={styles.insightsList}><li>. User growth up 23%</li><li>. Job posts increased by 15%</li><li>‚≠ê 4.8/5 platform rating</li></ul></div><div style={styles.rightCard}><div style={styles.rightCardHeader}><FaClock color={KL_BRAND} /><span>Recent Activity</span></div><div style={styles.engagementItem}><span>Post Reactions</span><span>2,847</span></div></div><div style={styles.sidebarFooter}>Updated: {new Date().toLocaleDateString()}<br />¬© {new Date().getFullYear()} KaziLinda</div></aside>
       </div>
     </div>
   );

@@ -7,16 +7,16 @@ import toast from 'react-hot-toast';
 
 // Eco-friendly color palette
 const colors = {
-  primary: '#0095f6',
-  secondary: '#4cb5f9',
+  primary: '#2E7D32',
+  secondary: '#4CAF50',
   accent: '#81C784',
   warning: '#FFC107',
   danger: '#F44336',
-  dark: '#00376b',
-  light: '#e6f4fa',
-  gradient: 'linear-gradient(135deg, #00376b 0%, #0095f6 50%, #4cb5f9 100%)',
-  gradientLight: 'linear-gradient(135deg, #e6f4fa 0%, #C8E6C9 100%)',
-  text: '#00376b'
+  dark: '#1B5E20',
+  light: '#E8F5E9',
+  gradient: 'linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #4CAF50 100%)',
+  gradientLight: 'linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%)',
+  text: '#1B5E20'
 };
 
 const EmployerProfile = () => {
@@ -132,12 +132,12 @@ const EmployerProfile = () => {
   }
 
   const benefitOptions = [
-    { value: 'medical_insurance', label: '��� Medical Insurance' },
+    { value: 'medical_insurance', label: '. Medical Insurance' },
     { value: 'flight_ticket', label: '✈️ Annual Flight Ticket' },
-    { value: 'annual_leave', label: '��� Annual Leave' },
-    { value: 'accommodation', label: '�� Free Accommodation' },
-    { value: 'transport', label: '��� Transportation Allowance' },
-    { value: 'education', label: '��� Education Allowance' }
+    { value: 'annual_leave', label: '. Annual Leave' },
+    { value: 'accommodation', label: ' Free Accommodation' },
+    { value: 'transport', label: '. Transportation Allowance' },
+    { value: 'education', label: '. Education Allowance' }
   ];
 
   return (
@@ -145,7 +145,7 @@ const EmployerProfile = () => {
       <div className="employer-profile">
         <Alert variant="success" className="mb-4" style={{ background: colors.light, borderColor: colors.accent, color: colors.text }}>
           <FaLeaf className="me-2" />
-          <strong>��� Complete your profile to attract the best workers!</strong> A detailed profile increases trust and gets more applications.
+          <strong>. Complete your profile to attract the best workers!</strong> A detailed profile increases trust and gets more applications.
         </Alert>
 
         <Form>
@@ -353,7 +353,7 @@ const EmployerProfile = () => {
           {/* Work Conditions */}
           <Card className="mb-4 shadow-sm border-0">
             <Card.Header style={{ background: colors.gradient, color: '#fff', borderBottom: 'none', borderRadius: '12px 12px 0 0' }}>
-              ��� Work Conditions
+              . Work Conditions
             </Card.Header>
             <Card.Body>
               <Row>
@@ -431,7 +431,7 @@ const EmployerProfile = () => {
           {/* Benefits */}
           <Card className="mb-4 shadow-sm border-0">
             <Card.Header style={{ background: colors.gradient, color: '#fff', borderBottom: 'none', borderRadius: '12px 12px 0 0' }}>
-              ��� Benefits Package
+              . Benefits Package
             </Card.Header>
             <Card.Body>
               <div className="mb-3">
@@ -465,7 +465,7 @@ const EmployerProfile = () => {
           {/* Requirements */}
           <Card className="mb-4 shadow-sm border-0">
             <Card.Header style={{ background: colors.gradient, color: '#fff', borderBottom: 'none', borderRadius: '12px 12px 0 0' }}>
-              ��� Worker Requirements
+              . Worker Requirements
             </Card.Header>
             <Card.Body>
               <Row>

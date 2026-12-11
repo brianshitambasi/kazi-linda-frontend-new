@@ -181,10 +181,10 @@ const Settings = () => {
   }
 
   const soundOptions = [
-    { value: 'modern', label: 'Ì¥î Modern Bell' },
-    { value: 'classic', label: 'Ì≥± Classic Ding' },
+    { value: 'modern', label: '. Modern Bell' },
+    { value: 'classic', label: '. Classic Ding' },
     { value: 'gentle', label: '‚ú® Gentle Chime' },
-    { value: 'urgent', label: 'Ì∫® Urgent Alert' },
+    { value: 'urgent', label: '. Urgent Alert' },
   ];
 
   return (
@@ -312,7 +312,7 @@ const Settings = () => {
                 <div className="setting-item">
                   <div className="setting-info"><h6>Profile Visibility</h6><p className="text-muted small">Who can see your profile</p></div>
                   <Form.Select value={settings.privacy?.profileVisibility} onChange={(e) => handleChange('privacy', 'profileVisibility', e.target.value)} style={{ width: '150px' }}>
-                    <option value="public">Ìºç Public</option><option value="friends">Ì±• Friends Only</option><option value="private">Ì¥í Private</option>
+                    <option value="public">. Public</option><option value="friends">. Friends Only</option><option value="private">. Private</option>
                   </Form.Select>
                 </div>
                 <div className="setting-item"><div className="setting-info"><h6><FaEnvelope /> Show Email</h6></div><Form.Check type="switch" checked={settings.privacy?.showEmail} onChange={(e) => handleChange('privacy', 'showEmail', e.target.checked)} /></div>
@@ -328,7 +328,7 @@ const Settings = () => {
                 <div className="setting-item">
                   <div className="setting-info"><h6>Select Language</h6><p className="text-muted small">Choose your preferred language</p></div>
                   <Form.Select value={settings.language} onChange={(e) => handleDirectChange('language', e.target.value)} style={{ width: '200px' }}>
-                    <option value="en">Ì∑¨Ì∑ß English</option><option value="sw">Ì∑∞Ì∑™ Kiswahili</option><option value="fr">Ì∑´Ì∑∑ Fran√ßais</option>
+                    <option value="en">.. English</option><option value="sw">.. Kiswahili</option><option value="fr">.. Fran√ßais</option>
                   </Form.Select>
                 </div>
               </Card.Body>

@@ -402,7 +402,7 @@ const Profile = () => {
                     </div>
                   )}
                   <div style={s.postStats}>
-                    {post.likes?.length > 0 && <span><span style={s.reactionDot}>���</span> {post.likes.length}</span>}
+                    {post.likes?.length > 0 && <span><span style={s.reactionDot}></span> {post.likes.length}</span>}
                     <span style={{ marginLeft: 'auto' }}>{post.comments?.length || 0} comments · {post.shares?.length || 0} shares</span>
                   </div>
                   <div style={s.postActions}>

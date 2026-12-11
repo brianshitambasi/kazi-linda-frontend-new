@@ -103,7 +103,7 @@ const JobDetail = () => {
 
         <aside style={styles.rightSidebar}>
           <div style={styles.employerCard}><h5 style={{ color: colors.text }}>About Employer</h5><p><FaBuilding color={colors.primary} /> {job.employerId?.name || 'Verified Employer'}</p><Badge style={{ background: colors.secondary }}>✓ Verified</Badge></div>
-          <div style={{ ...styles.tipCard, background: colors.light }}><h4>��� Application Tip</h4><p>Complete your profile before applying to increase your chances.</p><Button as={Link} to="/profile/edit" size="sm" style={{ ...styles.tipBtn, background: colors.gradient }}>Edit Profile</Button></div>
+          <div style={{ ...styles.tipCard, background: colors.light }}><h4> Application Tip</h4><p>Complete your profile before applying to increase your chances.</p><Button as={Link} to="/profile/edit" size="sm" style={{ ...styles.tipBtn, background: colors.gradient }}>Edit Profile</Button></div>
         </aside>
       </div>
     </div>

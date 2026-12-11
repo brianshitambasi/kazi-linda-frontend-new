@@ -14,17 +14,17 @@ import toast from 'react-hot-toast';
 
 // Eco-friendly color palette
 const colors = {
-  primary: '#0095f6',
-  secondary: '#4cb5f9',
+  primary: '#2E7D32',
+  secondary: '#4CAF50',
   accent: '#81C784',
   warning: '#FFC107',
   danger: '#F44336',
-  dark: '#00376b',
-  light: '#e6f4fa',
-  gradient: 'linear-gradient(135deg, #00376b 0%, #0095f6 50%, #4cb5f9 100%)',
-  gradientLight: 'linear-gradient(135deg, #e6f4fa 0%, #C8E6C9 100%)',
-  text: '#00376b',
-  border: '#dbdbdb'
+  dark: '#1B5E20',
+  light: '#E8F5E9',
+  gradient: 'linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #4CAF50 100%)',
+  gradientLight: 'linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%)',
+  text: '#1B5E20',
+  border: '#A5D6A7'
 };
 
 const KL_BRAND = colors.primary;
@@ -66,10 +66,10 @@ const Blacklist = () => {
 
   const getCategoryIcon = (category) => {
     switch(category) {
-      case 'wage_theft': return 'í²°';
-      case 'abuse': return 'í±Š';
-      case 'document_theft': return 'í³„';
-      case 'human_trafficking': return 'íº«';
+      case 'wage_theft': return '.';
+      case 'abuse': return '.';
+      case 'document_theft': return '.';
+      case 'human_trafficking': return '.';
       default: return 'âš ï¸';
     }
   };
@@ -237,7 +237,7 @@ const Blacklist = () => {
             </div>
             <div style={styles.statCard}>
               <div style={{ ...styles.statIcon, background: colors.danger + '22' }}>
-                <span style={{ fontSize: 20 }}>í²°</span>
+                <span style={{ fontSize: 20 }}>.</span>
               </div>
               <div>
                 <h3 style={styles.statNumber}>{stats.wageTheft}</h3>
@@ -246,7 +246,7 @@ const Blacklist = () => {
             </div>
             <div style={styles.statCard}>
               <div style={{ ...styles.statIcon, background: colors.danger + '22' }}>
-                <span style={{ fontSize: 20 }}>í±Š</span>
+                <span style={{ fontSize: 20 }}>.</span>
               </div>
               <div>
                 <h3 style={styles.statNumber}>{stats.abuse}</h3>
@@ -255,7 +255,7 @@ const Blacklist = () => {
             </div>
             <div style={styles.statCard}>
               <div style={{ ...styles.statIcon, background: colors.warning + '22' }}>
-                <span style={{ fontSize: 20 }}>í³„</span>
+                <span style={{ fontSize: 20 }}>.</span>
               </div>
               <div>
                 <h3 style={styles.statNumber}>{stats.documentTheft}</h3>
@@ -342,8 +342,8 @@ const Blacklist = () => {
               please contact your local embassy or report through our emergency system.
             </p>
             <div style={styles.noticeActions}>
-              <button style={styles.emergencyBtn}>íº¨ Report Emergency</button>
-              <button style={styles.contactBtn}>í³ž Contact Support</button>
+              <button style={styles.emergencyBtn}>. Report Emergency</button>
+              <button style={styles.contactBtn}>. Contact Support</button>
             </div>
           </div>
         </main>
@@ -374,7 +374,7 @@ const Blacklist = () => {
           </div>
 
           <div style={styles.helplineCard}>
-            <h4>ï¿½ï¿½ Emergency Helpline</h4>
+            <h4> Emergency Helpline</h4>
             <p>If you're in immediate danger, contact:</p>
             <div style={styles.helplineNumber}>+254 700 000000</div>
             <small>Available 24/7</small>

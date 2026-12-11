@@ -13,17 +13,17 @@ import Logo from '../components/Common/Logo';
 
 // Eco-friendly color palette
 const colors = {
-  primary: '#0095f6',
-  secondary: '#4cb5f9',
+  primary: '#2E7D32',
+  secondary: '#4CAF50',
   accent: '#81C784',
   warning: '#FFC107',
   danger: '#F44336',
-  dark: '#00376b',
-  light: '#e6f4fa',
-  gradient: 'linear-gradient(135deg, #00376b 0%, #0095f6 50%, #4cb5f9 100%)',
-  gradientLight: 'linear-gradient(135deg, #e6f4fa 0%, #C8E6C9 100%)',
-  text: '#00376b',
-  border: '#dbdbdb'
+  dark: '#1B5E20',
+  light: '#E8F5E9',
+  gradient: 'linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #4CAF50 100%)',
+  gradientLight: 'linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%)',
+  text: '#1B5E20',
+  border: '#A5D6A7'
 };
 
 const KL_BRAND = colors.primary;
@@ -154,7 +154,7 @@ const Discover = () => {
         <aside style={styles.rightSidebar}>
           <div style={styles.rightCard}><div style={styles.rightCardHeader}><FaUserFriends color={KL_BRAND} /><span>Your Network</span></div><div style={styles.networkStat}><div><div style={styles.networkNumber}>{followingCount}</div><div>Following</div></div><div><div style={styles.networkNumber}>{people.filter(p => p.isOnline).length}</div><div>Online Now</div></div><div><div style={styles.networkNumber}>{people.length}</div><div>Available</div></div></div></div>
           <div style={styles.rightCard}><div style={styles.rightCardHeader}><FaMapMarkerAlt color={KL_BRAND} /><span>Popular Locations</span></div><div style={styles.countryList}>{['Kenya', 'UAE', 'Saudi Arabia', 'Qatar', 'UK'].map(country => (<button key={country} style={styles.countryItem} onClick={() => setSearchTerm(country)}><span>{country}</span><Badge style={styles.countryCount}>{people.filter(p => p.currentCountry === country).length}</Badge></button>))}</div></div>
-          <div style={styles.tipsCard}><h4>í²¡ Pro Tip</h4><p>Follow people in your industry to build your professional network!</p></div>
+          <div style={styles.tipsCard}><h4>. Pro Tip</h4><p>Follow people in your industry to build your professional network!</p></div>
           <div style={styles.sidebarFooter}><FaLeaf /> Connect with confidence<br />Â© {new Date().getFullYear()} KaziLinda</div>
         </aside>
       </div>
