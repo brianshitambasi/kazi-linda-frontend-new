@@ -21,6 +21,10 @@ const NotificationBell = () => {
       const res = await fetch('https://kazi-linda.onrender.com/api/notifications', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) {
+         // Render is likely waking up or there's a temporary network blip
+         return; 
+      }
       if (res.ok) {
         const data = await res.json();
         setNotifications(data.notifications || []);
