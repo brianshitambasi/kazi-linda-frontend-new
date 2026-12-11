@@ -33,9 +33,9 @@ const DashboardLayout = ({ children, title }) => {
 
   const getMenuItems = () => {
     const commonItems = [
-      { path: '/dashboard', icon: FaTachometerAlt, label: 'Dashboard', roles: ['worker', 'employer', 'admin', 'embassy'] },
-      { path: '/dashboard/profile', icon: FaUserCircle, label: 'My Profile', roles: ['worker', 'employer', 'admin', 'embassy'] },
-      { path: '/dashboard/settings', icon: FaCog, label: 'Settings', roles: ['worker', 'employer', 'admin', 'embassy'] },
+      { path: '/dashboard', icon: FaTachometerAlt, label: 'Dashboard', roles: ['worker'] },
+      { path: '/dashboard/profile', icon: FaUserCircle, label: 'My Profile', roles: ['worker'] },
+      { path: '/dashboard/settings', icon: FaCog, label: 'Settings', roles: ['worker'] },
     ];
 
     const roleSpecificItems = {
@@ -47,12 +47,12 @@ const DashboardLayout = ({ children, title }) => {
         { path: '/blacklist', icon: FaBan, label: 'Blacklist', roles: ['worker'] },
         { path: '/dashboard/check-in', icon: FaCalendarAlt, label: 'Daily Check-in', roles: ['worker'] },
       ],
-      employer: [
+            employer: [
         { path: '/employer/dashboard', icon: FaTachometerAlt, label: 'Dashboard', roles: ['employer'] },
-        { path: '/employer/jobs', icon: FaBriefcase, label: 'My Jobs', roles: ['employer'] },
-        { path: '/employer/post-job', icon: FaFileAlt, label: 'Post a Job', roles: ['employer'] },
         { path: '/employer/applications', icon: FaClipboardList, label: 'Applications', roles: ['employer'] },
+        { path: '/profile/edit', icon: FaUserCircle, label: 'My Profile', roles: ['employer'] },
         { path: '/verify', icon: FaShieldAlt, label: 'Verification', roles: ['employer'] },
+        { path: '/dashboard/settings', icon: FaCog, label: 'Settings', roles: ['employer'] },
       ],
       admin: [
         { path: '/admin/dashboard', icon: FaTachometerAlt, label: 'Dashboard', roles: ['admin'] },
