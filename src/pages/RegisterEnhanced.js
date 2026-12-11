@@ -2,16 +2,24 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
-  FaUser, FaEnvelope, FaPhone, FaLock, FaCheckCircle,
+  FaUser, FaCheckCircle,
   FaBuilding, FaBriefcase, FaShieldAlt, FaArrowRight, FaArrowLeft,
-  FaGlobe, FaMapMarkerAlt, FaCamera, FaEye, FaEyeSlash
+  FaCamera, FaEye, FaEyeSlash
 } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 
-const KL_BRAND = '#0095f6'; // Instagram Blue for the buttons
+const KL_BRAND = '#0095f6';
 const KL_TEXT = '#262626';
 const KL_BORDER = '#dbdbdb';
 const KL_BG = '#fafafa';
+
+const KENYAN_COUNTIES = [
+  "Baringo", "Bomet", "Bungoma", "Busia", "Elgeyo-Marakwet", "Embu", "Garissa", "Homa Bay", "Isiolo", "Kajiado", 
+  "Kakamega", "Kericho", "Kiambu", "Kilifi", "Kirinyaga", "Kisii", "Kisumu", "Kitui", "Kwale", "Laikipia", 
+  "Lamu", "Machakos", "Makueni", "Mandera", "Marsabit", "Meru", "Migori", "Mombasa", "Murang'a", "Nairobi", 
+  "Nakuru", "Nandi", "Narok", "Nyamira", "Nyandarua", "Nyeri", "Samburu", "Siaya", "Taita-Taveta", "Tana River", 
+  "Tharaka-Nithi", "Trans Nzoia", "Turkana", "Uasin Gishu", "Vihiga", "Wajir", "West Pokot"
+];
 
 const Field = ({ label, icon: Icon, error, children }) => (
   <div style={s.fieldWrap}>
@@ -46,7 +54,7 @@ const RegisterEnhanced = () => {
   const [formData, setFormData] = useState({
     name: '', email: '', phone: '', password: '', confirmPassword: '',
     role: 'worker',
-    countryOfOrigin: 'Kenya', currentCountry: '', currentCity: '', bio: '',
+    countryOfOrigin: 'Kenya', currentCountry: 'Kenya', currentCity: 'Nairobi', bio: '',
     skills: [], experience: '', languages: [],
     nextOfKin: { name: '', phone: '', relationship: '' },
   });
@@ -160,7 +168,7 @@ const RegisterEnhanced = () => {
       }
       
       toast.success('Account created successfully!');
-      setStep(5); // Show success screen
+      setStep(5); 
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed');
       toast.error('Registration failed');
@@ -175,7 +183,6 @@ const RegisterEnhanced = () => {
     <div style={s.page}>
       <div style={s.formBox}>
         
-        {/* Header */}
         <div style={s.formHeader}>
           <Link to="/" style={s.logo}>KL</Link>
           <h2 style={s.formTitle}>Create your account</h2>
@@ -199,7 +206,6 @@ const RegisterEnhanced = () => {
 
         {error && <div style={s.errorBanner}>⚠️ {error}</div>}
 
-        {/* STEP 1: Basic Info */}
         {step === 1 && (
           <div>
             <div style={s.avatarCenter}>
@@ -256,27 +262,26 @@ const RegisterEnhanced = () => {
           </div>
         )}
 
-        {/* STEP 2: Personal Info */}
         {step === 2 && (
           <div>
             <Field label="Bio / About You">
               <textarea name="bio" rows={3} value={formData.bio} onChange={handleChange} placeholder="Tell us about yourself…" style={{ ...s.input, paddingLeft: 14, resize: 'vertical', height: 80 }} />
             </Field>
             <div style={s.row2}>
-              <Field label="Country of Origin">
-                <Input name="countryOfOrigin" value={formData.countryOfOrigin} onChange={handleChange} />
+              <Field label="Country">
+                <Input name="countryOfOrigin" value={formData.countryOfOrigin} readOnly style={{ backgroundColor: '#f0f2f5' }} />
               </Field>
-              <Field label="Current Country">
-                <Input name="currentCountry" value={formData.currentCountry} onChange={handleChange} placeholder="e.g. UAE" />
+              <Field label="County">
+                <select name="currentCity" value={formData.currentCity} onChange={handleChange} style={s.input}>
+                  {KENYAN_COUNTIES.map(county => (
+                    <option key={county} value={county}>{county}</option>
+                  ))}
+                </select>
               </Field>
             </div>
-            <Field label="Current City">
-              <Input name="currentCity" value={formData.currentCity} onChange={handleChange} placeholder="e.g. Dubai" />
-            </Field>
           </div>
         )}
 
-        {/* STEP 3: Professional */}
         {step === 3 && (
           <div>
             <Field label="Skills">
@@ -314,7 +319,6 @@ const RegisterEnhanced = () => {
           </div>
         )}
 
-        {/* STEP 4: Emergency Contact */}
         {step === 4 && (
           <div>
             <p style={{ fontSize: 14, color: '#8e8e8e', marginBottom: 20 }}>This info is only used in case of emergency and kept private.</p>
@@ -330,7 +334,6 @@ const RegisterEnhanced = () => {
           </div>
         )}
 
-        {/* SUCCESS SCREEN */}
         {step === 5 && (
           <div style={{ textAlign: 'center', padding: '20px 0' }}>
             <FaCheckCircle size={64} color={KL_BRAND} style={{ marginBottom: 20 }} />
@@ -347,7 +350,6 @@ const RegisterEnhanced = () => {
           </div>
         )}
 
-        {/* Navigation Buttons */}
         {step < 5 && (
           <div style={s.navBtns}>
             {step > 1 && (
