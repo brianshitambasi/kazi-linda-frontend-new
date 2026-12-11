@@ -80,7 +80,7 @@ const JobDetail = () => {
         <aside style={styles.leftSidebar}>
           <Link to={`/profile/${user?._id}`} style={styles.sidebarProfileLink}><ClickableAvatar userId={user?._id} src={user?.profilePicture} size={36} /><span>{user?.name}</span></Link>
           <div style={styles.sidebarDivider} /><div style={styles.sidebarSectionTitle}>Similar Jobs</div>
-          <div style={styles.similarJob}>Shop Attendant - Nairobi</div><div style={styles.similarJob}>Driver - Mombasa</div><div style={styles.similarJob}>Nanny - Kisumu</div>
+          <Link to='/jobs' style={styles.similarJob}>Shop Attendant - Nairobi</Link><Link to='/jobs' style={styles.similarJob}>Driver - Mombasa</Link><Link to='/jobs' style={styles.similarJob}>Nanny - Kisumu</Link>
         </aside>
 
         <main style={styles.feedCol}>
