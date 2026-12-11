@@ -92,7 +92,7 @@ const Jobs = () => {
       job.description?.toLowerCase().includes(searchTerm.toLowerCase())
     );
     if (countryFilter) filtered = filtered.filter(job => job.country === countryFilter);
-    if (selectedCategory) filtered = filtered.filter(job => job.category === selectedCategory);
+    if (selectedCategory) filtered = filtered.filter(job => job.category?.toLowerCase().includes(selectedCategory.toLowerCase()) || job.title?.toLowerCase().includes(selectedCategory.toLowerCase()));
     setFilteredJobs(filtered);
   }, [jobs, searchTerm, countryFilter, selectedCategory]);
 
@@ -193,16 +193,10 @@ const Jobs = () => {
             <select style={styles.filterSelect} value={countryFilter} onChange={e => setCountryFilter(e.target.value)}><option value="">All Counties</option>{countries.map(c => <option key={c} value={c}>{c}</option>)}</select>
           </div>
 
-          <div style={styles.categoryBar}>
-            {categories.map(cat => (
-              <button key={cat} style={{
-                ...styles.categoryBtn,
-                ...(selectedCategory === (cat === 'All' ? '' : cat.toLowerCase()) ? styles.categoryBtnActive : {})
-              }} onClick={() => setSelectedCategory(cat === 'All' ? '' : cat.toLowerCase())}>
-                {cat}
-              </button>
-            ))}
-          </div>
+          <div style={styles.filterGroup}>
+              <FaSearch style={styles.filterIcon} />
+              <input type="text" style={styles.filterInput} placeholder="Search job type (e.g. Driver, Shop)..." value={selectedCategory} onChange={e => setSelectedCategory(e.target.value)} />
+            </div>
 
           {filteredJobs.length === 0 ? (
             <div style={styles.emptyState}><FaBriefcase size={48} color={KL_BRAND} /><p>No jobs found</p><button style={styles.clearBtn} onClick={() => { setSearchTerm(''); setCountryFilter(''); setSelectedCategory(''); }}>Clear filters</button></div>
