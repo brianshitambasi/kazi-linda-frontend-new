@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, Table, Badge, Button, Modal, Form, Spinner } from 'react-bootstrap';
+import { Card, Table, Badge, Button, Modal, Form, Spinner, Row, Col } from 'react-bootstrap';
 import { useAuth } from '../context/AuthContext';
 import { 
   FaCheck, FaTimes, FaEye, FaSearch, FaBriefcase, 
@@ -9,7 +9,6 @@ import {
 import ClickableAvatar from '../components/Common/ClickableAvatar';
 import toast from 'react-hot-toast';
 
-// 🔥 INSTAGRAM BLUE PALETTE
 const colors = {
   primary: '#0095f6',
   secondary: '#4cb5f9',
@@ -205,58 +204,68 @@ const EmployerApplications = () => {
         </aside>
       </div>
 
-      {/* 🔥 FIXED MODAL 🔥 */}
+      {/* 🔥 CLEAN BOOTSTRAP MODAL 🔥 */}
       <Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg">
-        <Modal.Header closeButton style={{ borderBottom: `1px solid ${colors.border}` }}>
-          <Modal.Title style={{ fontSize: 20, fontWeight: 700, color: colors.text }}>Review Application</Modal.Title>
+        <Modal.Header closeButton>
+          <Modal.Title className="fw-bold">Review Application</Modal.Title>
         </Modal.Header>
-        <Modal.Body style={{ background: '#fafafa' }}>
+        <Modal.Body className="p-4">
           {selectedApp && (
             <>
-              <div style={styles.modalUserInfo}>
-                <ClickableAvatar userId={selectedApp.workerId?._id} src={selectedApp.workerId?.profilePicture} size={60} asLink={false} />
+              <div className="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                <ClickableAvatar userId={selectedApp.workerId?._id} src={selectedApp.workerId?.profilePicture} size={64} asLink={false} />
                 <div>
-                  <h4 style={{ color: colors.text, margin: 0 }}>{selectedApp.workerId?.name}</h4>
-                  <p style={{ color: '#65676b', margin: 0 }}><FaEnvelope /> {selectedApp.workerId?.email}</p>
-                </div>
-              </div>
-              
-              <div style={styles.modalSection}>
-                <strong>Job Applied For:</strong>
-                <p style={{ color: colors.primary, fontWeight: 600 }}>{selectedApp.jobId?.title} - {selectedApp.jobId?.country}</p>
-              </div>
-
-              <div style={styles.modalSection}>
-                <strong>Skills:</strong>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-                  {selectedApp.workerId?.skills?.length > 0 ? selectedApp.workerId.skills.map((s, i) => (
-                    <Badge key={i} style={{ background: colors.light, color: colors.text, padding: '6px 12px', borderRadius: 20 }}>{s}</Badge>
-                  )) : <span style={{ color: '#65676b' }}>No skills listed</span>}
+                  <h5 className="mb-0 fw-bold">{selectedApp.workerId?.name}</h5>
+                  <p className="text-muted mb-0"><FaEnvelope className="me-1" /> {selectedApp.workerId?.email}</p>
                 </div>
               </div>
 
-              <div style={styles.modalSection}>
-                <strong>Experience:</strong>
-                <p style={{ color: '#65676b' }}>{selectedApp.workerId?.experience || 'Not provided'}</p>
-              </div>
+              <Row className="mb-3">
+                <Col md={12}>
+                  <h6 className="text-muted text-uppercase fw-bold" style={{ fontSize: 12 }}>Job Applied For</h6>
+                  <p className="fw-semibold text-primary fs-5">{selectedApp.jobId?.title} - {selectedApp.jobId?.country}</p>
+                </Col>
+              </Row>
+
+              <Row className="mb-3">
+                <Col md={6}>
+                  <h6 className="text-muted text-uppercase fw-bold" style={{ fontSize: 12 }}>Skills</h6>
+                  <div className="d-flex flex-wrap gap-2">
+                    {selectedApp.workerId?.skills?.length > 0 ? selectedApp.workerId.skills.map((s, i) => (
+                      <Badge key={i} bg="light" text="dark" className="border px-3 py-2 rounded-pill">{s}</Badge>
+                    )) : <span className="text-muted">No skills listed</span>}
+                  </div>
+                </Col>
+                <Col md={6}>
+                  <h6 className="text-muted text-uppercase fw-bold" style={{ fontSize: 12 }}>Experience</h6>
+                  <p className="mb-0">{selectedApp.workerId?.experience || 'Not provided'}</p>
+                </Col>
+              </Row>
+
+              <hr className="my-4" />
               
-              <hr />
               <Form.Group>
-                <Form.Label style={{ fontWeight: 600 }}>Feedback (optional)</Form.Label>
-                <Form.Control as="textarea" rows={3} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Add feedback for the applicant..." style={{ borderRadius: 8, border: `1px solid ${colors.border}` }} />
+                <Form.Label className="fw-bold">Feedback (Optional)</Form.Label>
+                <Form.Control 
+                  as="textarea" 
+                  rows={3} 
+                  value={feedback} 
+                  onChange={(e) => setFeedback(e.target.value)} 
+                  placeholder="Add feedback for the applicant..." 
+                  style={{ borderRadius: 8 }} 
+                />
               </Form.Group>
-              
-              <div style={styles.modalActions}>
-                <Button variant="outline-danger" onClick={() => updateStatus(selectedApp._id, 'rejected')} disabled={processing} style={{ flex: 1, borderRadius: 8, fontWeight: 600 }}>
-                  <FaTimes /> Reject
-                </Button>
-                <Button variant="primary" onClick={() => updateStatus(selectedApp._id, 'accepted')} disabled={processing} style={{ flex: 1, background: colors.primary, border: 'none', borderRadius: 8, fontWeight: 600 }}>
-                  <FaCheck /> Accept
-                </Button>
-              </div>
             </>
           )}
         </Modal.Body>
+        <Modal.Footer className="border-0 pt-0">
+          <Button variant="outline-danger" onClick={() => updateStatus(selectedApp._id, 'rejected')} disabled={processing} className="px-4 py-2 fw-bold rounded-pill">
+            <FaTimes className="me-1" /> Reject
+          </Button>
+          <Button variant="primary" onClick={() => updateStatus(selectedApp._id, 'accepted')} disabled={processing} className="px-4 py-2 fw-bold rounded-pill" style={{ background: colors.primary, border: 'none' }}>
+            <FaCheck className="me-1" /> Accept
+          </Button>
+        </Modal.Footer>
       </Modal>
     </div>
   );
@@ -298,11 +307,6 @@ const styles = {
   rightCard: { background: '#fff', borderRadius: 12, padding: '16px', marginBottom: 16, border: `1px solid ${colors.border}` },
   rightCardHeader: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, marginBottom: 12, paddingBottom: 8, borderBottom: `1px solid ${colors.border}` },
   tipsList: { listStyle: 'none', padding: 0, margin: 0, fontSize: 13, lineHeight: 2, color: '#65676b' },
-  
-  // MODAL STYLES
-  modalUserInfo: { display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24, background: '#fff', padding: '16px', borderRadius: 12, border: `1px solid ${colors.border}` },
-  modalSection: { marginBottom: 20, background: '#fff', padding: '16px', borderRadius: 12, border: `1px solid ${colors.border}` },
-  modalActions: { display: 'flex', gap: 12, marginTop: 24 },
 };
 
 export default EmployerApplications;
