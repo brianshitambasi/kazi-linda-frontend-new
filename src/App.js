@@ -45,10 +45,10 @@ const HomeRedirect = () => {
   const { user } = useAuth();
   if (!user) return <Home />;
   
-  // Role-based landing pages
+  // Strict role-based landing pages
   if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
   if (user.role === 'employer') return <Navigate to="/employer/dashboard" replace />;
-  return <Navigate to="/news" replace />; // Default for workers
+  return <Navigate to="/news" replace />; // Workers go to feed
 };
 
 function App() {

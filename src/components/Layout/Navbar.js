@@ -8,21 +8,20 @@ import NotificationBell from '../Common/NotificationBell';
 import {
   FaHome, FaBriefcase, FaSignOutAlt, FaUser, FaSignInAlt, FaUserPlus,
   FaTachometerAlt, FaBars, FaTimes, FaInfoCircle, FaEnvelope, FaNewspaper,
-  FaSearch, FaEllipsisH, FaUsers, FaShieldAlt, FaChevronDown, FaClipboardList
+  FaSearch, FaEllipsisH, FaUsers, FaShieldAlt, FaChevronDown, FaClipboardList, FaBuilding
 } from 'react-icons/fa';
 
 const KL_BRAND = '#0095f6';
 
-// 1. Tabs for Guests (Not logged in)
+// Tabs for Guests
 const GUEST_TABS = [
   { path: '/', icon: FaHome, label: 'Home' },
   { path: '/jobs', icon: FaBriefcase, label: 'Jobs' },
   { path: '/verify', icon: FaShieldAlt, label: 'Verify Employer' },
-  { path: '/blacklist', icon: FaUsers, label: 'Blacklist' },
   { path: '/about', icon: FaInfoCircle, label: 'About' },
 ];
 
-// 2. Tabs for Workers
+// Tabs for Workers
 const WORKER_TABS = [
   { path: '/news', icon: FaNewspaper, label: 'Feed' },
   { path: '/jobs', icon: FaBriefcase, label: 'Find Jobs' },
@@ -30,14 +29,14 @@ const WORKER_TABS = [
   { path: '/friends', icon: FaUsers, label: 'Network' },
 ];
 
-// 3. Tabs for Employers
+// Tabs for Employers
 const EMPLOYER_TABS = [
   { path: '/employer/dashboard', icon: FaTachometerAlt, label: 'Dashboard' },
   { path: '/employer/applications', icon: FaClipboardList, label: 'Applications' },
   { path: '/news', icon: FaNewspaper, label: 'Feed' },
 ];
 
-// 4. Tabs for Admin
+// Tabs for Admin
 const ADMIN_TABS = [
   { path: '/admin/dashboard', icon: FaShieldAlt, label: 'Admin Dashboard' },
   { path: '/admin/jobs', icon: FaBriefcase, label: 'Moderate Jobs' },
@@ -90,7 +89,7 @@ const Navbar = () => {
   const userName = user?.name?.split(' ')[0] || 'User';
   const userInitials = user?.name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || 'KL';
 
-  // 🔥 DYNAMIC TABS BASED ON ROLE
+  // Dynamic Tabs
   let displayTabs = GUEST_TABS;
   if (user) {
     if (user.role === 'admin') displayTabs = ADMIN_TABS;

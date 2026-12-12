@@ -217,30 +217,8 @@ const AdminDashboard = () => {
   const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
 
   return (
-    <div style={styles.page}>
-      <nav style={styles.nav}>
-        <div style={styles.navLeft}>
-          <Logo size={36} variant="minimal" />
-          <div style={styles.searchBox}>
-            <FaSearch style={styles.searchIcon} />
-            <input style={styles.searchInput} placeholder="Search users..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-          </div>
-        </div>
-        <div style={styles.navCenter}>
-          {navTabs.map(tab => (
-            <Link key={tab.id} to={tab.link} style={{ ...styles.navTab, ...(activeNav === tab.id ? styles.navTabActive : {}) }} onClick={() => setActiveNav(tab.id)}>
-              <tab.icon size={24} style={{ color: activeNav === tab.id ? KL_BRAND : '#65676b' }} />
-              {activeNav === tab.id && <div style={styles.navTabLine} />}
-            </Link>
-          ))}
-        </div>
-        <div style={styles.navRight}>
-          <button style={styles.navIconBtn}><div style={styles.navIconInner}><FaEllipsisH size={18} /></div></button>
-          <button style={styles.navIconBtn}><div style={styles.navIconInner}><FaFacebookMessenger size={18} /></div></button>
-          <button style={styles.navIconBtn}><div style={styles.navIconInner}><FaBell size={18} /></div><span style={styles.badge}>3</span></button>
-          <ClickableAvatar userId={user?._id} src={user?.profilePicture} size={40} asLink={false} />
-        </div>
-      </nav>
+      <>
+
 
       <div style={styles.body}>
         <aside style={styles.leftSidebar}>
@@ -440,7 +418,7 @@ const AdminDashboard = () => {
         <Modal.Body><p>Are you sure you want to delete this user? This action cannot be undone.</p></Modal.Body>
         <Modal.Footer><Button variant="secondary" onClick={() => setShowDeleteConfirm(null)}>Cancel</Button><Button variant="danger" onClick={() => handleDeleteUser(showDeleteConfirm)}>Delete</Button></Modal.Footer>
       </Modal>
-    </div>
+    </>
   );
 };
 
@@ -456,7 +434,7 @@ const styles = {
   navTabActive: { background: colors.light }, navTabLine: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 3, background: colors.primary, borderRadius: '2px 2px 0 0' },
   navIconBtn: { position: 'relative', background: 'transparent', border: 'none', cursor: 'pointer' }, navIconInner: { width: 40, height: 40, borderRadius: '50%', background: colors.light, display: 'flex', alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: 0, right: 0, background: colors.danger, color: '#fff', borderRadius: 10, fontSize: 11, padding: '1px 5px' },
-  body: { display: 'flex', paddingTop: 56, maxWidth: 1440, margin: '0 auto' },
+  body: { display: 'flex',  maxWidth: 1440, margin: '0 auto' },
   leftSidebar: { width: 280, flexShrink: 0, padding: '12px 8px', position: 'sticky', top: 56, height: 'calc(100vh - 56px)', overflowY: 'auto' },
   sidebarProfileLink: { display: 'flex', alignItems: 'center', gap: 12, padding: '8px 8px', borderRadius: 8, textDecoration: 'none', color: colors.text, fontWeight: 500, fontSize: 15, marginBottom: 8 },
   sidebarNavItem: { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 8px', borderRadius: 8, border: 'none', background: 'transparent', cursor: 'pointer', width: '100%', textAlign: 'left', fontWeight: 500, fontSize: 14, color: colors.text },
